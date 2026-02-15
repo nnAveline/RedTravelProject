@@ -1,0 +1,11 @@
+# 无 MySQL 时使用：启动加 --spring.profiles.active=h2，地标/历史/答题等 JSON 接口可正常用，登录用 H2 内存库（无持久化）
+spring:
+  datasource:
+    url: jdbc:h2:mem:xjredtravel;DB_CLOSE_DELAY=-1;MODE=MySQL;DATABASE_TO_LOWER_CASE=true
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
