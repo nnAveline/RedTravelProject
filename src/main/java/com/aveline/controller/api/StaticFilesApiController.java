@@ -35,7 +35,7 @@ public class StaticFilesApiController {
      * 列出指定静态子目录下的文件名（仅支持 models、images、videos）
      *
      * @param dir 目录名：models | images | videos
-     * @return 文件名列表，如 ["双耳彩陶罐.fbx", "棉棉.fbx"]
+     * @return 文件名列表，如 ["工农红军.glb"]
      */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<String>> list(@RequestParam(defaultValue = "models") String dir) {
