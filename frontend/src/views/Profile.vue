@@ -59,13 +59,14 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getQuizScore } from '../api/quiz'
-import { logout as apiLogout } from '../api/auth'
+import { logout as apiLogout, getSession } from '../api/auth'
 
 const USER_STORAGE_KEY = 'xjred_user'
 
 const { t } = useI18n()
 const router = useRouter()
 const user = ref({})
+const loading = ref(false)
 const editingBasic = ref(false)
 const editNickname = ref('')
 const scoreInfo = ref({ totalScore: 0, dailyScore: 0 })
@@ -107,17 +108,44 @@ async function handleLogout() {
   } catch {}
   try {
     localStorage.removeItem(USER_STORAGE_KEY)
+    window.dispatchEvent(new Event('storage'))
   } catch {}
   router.replace('/login')
 }
 
-onMounted(() => {
+onMounted(async () => {
   loadUser()
-  if (!user.value.id && !user.value.phone) {
-    router.replace('/login')
-    return
+  
+  // 核心修复：实时校验 Session 是否真的有效，并同步最新数据
+  try {
+    loading.value = true
+    const session = await getSession()
+    // 如果后端返回的 session 有效（包含 userId 或 username）
+    if (session && (session.userId || session.username)) {
+      // 同步后端最新的 session 数据到本地 user 对象
+      user.value = { 
+        ...user.value, 
+        id: session.userId || user.value.id, 
+        phone: session.phone || session.username || user.value.phone 
+      }
+      // 更新本地缓存，确保页面刷新后依然有数据
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user.value))
+      // Session 有效，再加载积分
+      loadScore()
+    } else {
+      throw new Error('Session invalid')
+    }
+  } catch (err) {
+    console.warn('Session check failed, clearing local data:', err)
+    // 只有在非 401（比如网络错误）以外的明确失效情况下才清理
+    if (err.response?.status === 401 || err.message === 'Session invalid') {
+      localStorage.removeItem(USER_STORAGE_KEY)
+      window.dispatchEvent(new Event('storage'))
+      router.replace('/login')
+    }
+  } finally {
+    loading.value = false
   }
-  loadScore()
 })
 </script>
 
