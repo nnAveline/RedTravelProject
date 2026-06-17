@@ -2,7 +2,7 @@
   <div class="qa-page">
     <section class="content-section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header ">
           <div class="mascot-header">
             <img :src="mascotImg" alt="棉棉籽籽" class="mascot-avatar" />
             <div class="header-text">
@@ -12,7 +12,7 @@
           </div>
         </div>
 
-        <a-tabs v-model:activeKey="tab" centered class="qa-tabs">
+        <a-tabs v-model:activeKey="tab" centered class="qa-tabs  reveal-delay-1">
           <a-tab-pane key="quiz" :tab="t('qa.tabQuiz')">
             <div class="mascot-intro">
               <img :src="mascotImg" alt="棉棉籽籽" class="mascot-small" />
@@ -307,7 +307,6 @@ async function search() {
 
 <style scoped>
 .content-section { padding: 2rem 0; min-height: 60vh; }
-.section-header { text-align: center; margin-bottom: 1.5rem; }
 
 .mascot-header { display: flex; align-items: center; justify-content: center; gap: 1rem; }
 .mascot-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #7f1d1d; box-shadow: 0 4px 12px rgba(127, 29, 29, 0.2); }

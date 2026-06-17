@@ -3,15 +3,57 @@ import { getAuthMe } from '../api/admin'
 
 const base = import.meta.env.BASE_URL
 
+// 认证状态缓存，避免并发重复请求
+let authPromise = null
+let authCache = null
+let authCacheTime = 0
+const AUTH_CACHE_TTL = 3000 // 3秒内缓存
+
+// 获取缓存的认证信息（供路由守卫和组件使用）
+export function getCachedAuthMe() {
+  const now = Date.now()
+  if (authCache && now - authCacheTime < AUTH_CACHE_TTL) {
+    return Promise.resolve(authCache)
+  }
+  if (authPromise) {
+    return authPromise
+  }
+  authPromise = getAuthMe().then((me) => {
+    authCache = me
+    authCacheTime = Date.now()
+    authPromise = null
+    return me
+  }).catch((err) => {
+    authPromise = null
+    throw err
+  })
+  return authPromise
+}
+
+// 清除认证缓存（供登录/登出后调用）
+export function clearAuthCache() {
+  authCache = null
+  authCacheTime = 0
+  authPromise = null
+}
+
+export function getAuthCacheSnapshot() {
+  const now = Date.now()
+  if (authCache && now - authCacheTime < AUTH_CACHE_TTL) {
+    return authCache
+  }
+  return null
+}
+
 const routes = [
   { path: '/', name: 'Home', component: () => import('../views/Home.vue'), meta: { title: '首页' } },
   { path: '/landmarks', name: 'Landmarks', component: () => import('../views/Landmarks.vue'), meta: { title: '红色地标' } },
   { path: '/landmarks/:id', name: 'LandmarkDetail', component: () => import('../views/LandmarkDetail.vue'), meta: { title: '景点详情' } },
   { path: '/history', name: 'History', component: () => import('../views/History.vue'), meta: { title: '红色历史' } },
   { path: '/ar', name: 'AR', component: () => import('../views/AR.vue'), meta: { title: 'AR/VR导览' } },
-  { path: '/routes', name: 'CustomRoute', component: () => import('../views/CustomRoute.vue'), meta: { title: '定制路线' } },
-  { path: '/routes/:id', name: 'RouteDetail', component: () => import('../views/RouteDetail.vue'), meta: { title: '路线详情' } },
-  { path: '/qa', name: 'QA', component: () => import('../views/QA.vue'), meta: { title: '知识问答' } },
+  { path: '/routes', name: 'CustomRoute', component: () => import('../views/CustomRoute.vue'), meta: { title: '定制路线', requiresAuth: true } },
+  { path: '/routes/:id', name: 'RouteDetail', component: () => import('../views/RouteDetail.vue'), meta: { title: '路线详情', requiresAuth: true } },
+  { path: '/qa', name: 'QA', component: () => import('../views/QA.vue'), meta: { title: '知识问答', requiresAuth: true } },
   { path: '/about', name: 'About', component: () => import('../views/About.vue'), meta: { title: '关于我们' } },
   { path: '/profile', name: 'Profile', component: () => import('../views/Profile.vue'), meta: { title: '我的' } },
   { path: '/login', name: 'Login', component: () => import('../views/Login.vue'), meta: { title: '登录' } },
@@ -38,14 +80,17 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const requiresAdmin = to.matched.some(r => r.meta.requiresAdmin)
-  if (!requiresAdmin) return true
+  const requiresAuth = to.matched.some(r => r.meta.requiresAuth || r.meta.requiresAdmin)
+  if (!requiresAuth) return true
+
   try {
-    const me = await getAuthMe()
+    const me = await getCachedAuthMe()
+    if (!requiresAdmin) return true
     if (me.role === 'ADMIN') return true
+    return { path: '/' }
   } catch {
-    /* not logged in */
+    return { path: '/login', query: { redirect: to.fullPath } }
   }
-  return { path: '/login', query: { redirect: to.fullPath } }
 })
 
 const DEFAULT_PROJECT_NAME = '疆红数创'

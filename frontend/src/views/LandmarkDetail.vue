@@ -41,29 +41,29 @@
         </article>
         <aside class="sidebar">
           <section class="card">
-            <h4>{{ t('landmarkDetail.location') }}</h4>
+            <h4><span class="card-icon">📍</span>{{ t('landmarkDetail.location') }}</h4>
             <p>{{ detail.location }}</p>
           </section>
           <section class="card">
-            <h4>{{ t('landmarkDetail.opening') }}</h4>
+            <h4><span class="card-icon">🕐</span>{{ t('landmarkDetail.opening') }}</h4>
             <p>{{ detail.openingHours }}</p>
           </section>
           <section class="card">
-            <h4>{{ t('landmarkDetail.transport') }}</h4>
+            <h4><span class="card-icon">🚗</span>{{ t('landmarkDetail.transport') }}</h4>
             <p>{{ detail.transportation }}</p>
           </section>
           <section class="card">
-            <h4>{{ t('landmarkDetail.value') }}</h4>
+            <h4><span class="card-icon">⭐</span>{{ t('landmarkDetail.value') }}</h4>
             <p>{{ detail.value }}</p>
           </section>
           <section class="card" v-if="detail.tags?.length">
-            <h4>{{ t('landmarkDetail.relatedTopics') }}</h4>
+            <h4><span class="card-icon">🏷️</span>{{ t('landmarkDetail.relatedTopics') }}</h4>
             <div class="taglist">
               <span v-for="t in detail.tags" :key="t" class="tag">{{ t }}</span>
             </div>
           </section>
           <section class="card" v-if="detail.relatedLinks?.length">
-            <h4>{{ t('landmarkDetail.recommended') }}</h4>
+            <h4><span class="card-icon">🔗</span>{{ t('landmarkDetail.recommended') }}</h4>
             <ul>
               <li v-for="(link, i) in detail.relatedLinks" :key="i">
                 <router-link :to="link.url">{{ link.text }}</router-link>
@@ -74,7 +74,7 @@
       </div>
 
       <!-- 评价区域 -->
-      <div class="container review-section">
+      <div class="container review-section reveal-delay-1">
         <h2 class="review-title">游客评价</h2>
         <a-spin v-if="reviewLoading" />
         <template v-else>
@@ -217,11 +217,11 @@ onMounted(fetchReviews)
 
 <style scoped>
 .detail-page { min-height: 60vh; }
-.loading, .error { padding: 3rem; text-align: center; color: #9ca3af; }
+.loading, .error { padding: 3rem; text-align: center; color: var(--text-muted); }
 .hero {
   position: relative;
   width: 100%;
-  min-height: 700px;
+  min-height: 400px;
   height: 50vh;
   max-height: 560px;
   overflow: hidden;
@@ -235,49 +235,68 @@ onMounted(fetchReviews)
 }
 .hero-title {
   position: absolute; bottom: 0; left: 0; right: 0;
-  padding: 1.5rem 1rem; background: linear-gradient(transparent, rgba(0,0,0,0.8));
-  color: #fde047; font-size: 1.75rem;
+  padding: 2rem 1rem 1.5rem;
+  background: linear-gradient(transparent, rgba(0,0,0,0.75));
+  color: #fff;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 600;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
 }
 .main-grid {
   display: grid;
-  gap: 2rem;
-  padding: 2rem 1rem;
+  gap: 2.5rem;
+  padding: 2.5rem 1rem;
   grid-template-columns: 1fr;
 }
 @media (min-width: 900px) {
   .main-grid { grid-template-columns: 1fr 320px; }
 }
-.content { color: #374151; }
-.content .title { color: #7f1d1d; margin-bottom: 1rem; font-size: 1.25rem; }
+.content { color: var(--text-secondary); }
+.content .title {
+  color: var(--text-primary);
+  margin-bottom: 1.25rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--bg-secondary);
+}
 .video-intro { margin-bottom: 1.5rem; }
-.video-title { color: #7f1d1d; font-size: 1.1rem; margin-bottom: 0.5rem; }
-.intro-video { width: 100%; max-width: 640px; border-radius: 0.5rem; border: 1px solid #e5e7eb; }
-.content p { margin-bottom: 1rem; line-height: 1.7; }
-.content .dropcap::first-letter { font-size: 2rem; color: #7f1d1d; }
-.quotes { margin: 1rem 0; }
-.quote { border-left: 4px solid #7f1d1d; padding-left: 1rem; margin-bottom: 0.75rem; color: #6b7280; }
+.video-title { color: var(--xjred); font-size: 1.1rem; margin-bottom: 0.5rem; font-weight: 600; }
+.intro-video { width: 100%; max-width: 640px; border-radius: var(--radius-md); border: 1px solid var(--bg-secondary); }
+.content p { margin-bottom: 1rem; line-height: 1.8; color: var(--text-secondary); }
+.content .dropcap::first-letter { font-size: 2.5rem; color: var(--xjred); float: left; line-height: 1; margin-right: 0.5rem; margin-top: 0.1rem; font-weight: 700; }
+.quotes { margin: 1.5rem 0; }
+.quote { border-left: 4px solid var(--xjred); padding-left: 1rem; margin-bottom: 0.75rem; color: var(--text-tertiary); font-style: italic; }
 .gallery {
   display: grid;
   gap: 0.75rem;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   margin-top: 1rem;
 }
-.gallery-item { height: 140px; background-size: cover; background-position: center; border-radius: 0.5rem; }
+.gallery-item { height: 140px; background-size: cover; background-position: center; border-radius: var(--radius-md); transition: transform var(--transition-base); }
+.gallery-item:hover { transform: scale(1.03); }
 .sidebar .card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
-  padding: 1rem;
+  background: var(--bg-secondary);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
   margin-bottom: 1rem;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
-.sidebar h4 { color: #7f1d1d; font-size: 0.95rem; margin-bottom: 0.5rem; }
+.sidebar .card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.sidebar h4 { color: var(--xjred); font-size: 0.95rem; margin-bottom: 0.75rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; }
+.card-icon { font-size: 1.1rem; line-height: 1; }
 
 .stats-bar {
-  padding: 0.75rem 1rem;
+  padding: 1rem;
   text-align: center;
-  color: #6b7280;
+  color: var(--text-tertiary);
   font-size: 0.95rem;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
 }
 
 .review-section {
@@ -285,16 +304,17 @@ onMounted(fetchReviews)
 }
 
 .review-title {
-  color: #7f1d1d;
+  color: var(--text-primary);
   font-size: 1.25rem;
-  margin-bottom: 1rem;
-  border-left: 4px solid #7f1d1d;
+  margin-bottom: 1.25rem;
+  border-left: 4px solid var(--xjred);
   padding-left: 0.75rem;
+  font-weight: 600;
 }
 
 .review-item {
-  border-bottom: 1px solid #f3f4f6;
-  padding: 1rem 0;
+  border-bottom: 1px solid var(--bg-secondary);
+  padding: 1.25rem 0;
 }
 
 .review-header {
@@ -306,7 +326,7 @@ onMounted(fetchReviews)
 
 .review-user {
   font-weight: 600;
-  color: #374151;
+  color: var(--text-primary);
 }
 
 .review-stars {
@@ -315,30 +335,31 @@ onMounted(fetchReviews)
 }
 
 .review-content {
-  color: #6b7280;
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 
 .review-form {
   margin-top: 2rem;
-  padding: 1rem;
-  background: #f9fafb;
-  border-radius: 0.5rem;
+  padding: 1.25rem;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
 }
 
 .review-form h4 {
-  color: #7f1d1d;
+  color: var(--xjred);
   margin-bottom: 0.75rem;
+  font-weight: 600;
 }
 
 .rating-input {
   margin-bottom: 0.5rem;
 }
-.sidebar p { color: #6b7280; font-size: 0.875rem; }
+.sidebar p { color: var(--text-secondary); font-size: 0.875rem; line-height: 1.6; }
 .taglist { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.tag { background: #f3f4f6; color: #374151; padding: 0.25rem 0.6rem; border-radius: 0.25rem; font-size: 0.8rem; }
+.tag { background: var(--bg-primary); color: var(--text-secondary); padding: 0.3rem 0.7rem; border-radius: var(--radius-sm); font-size: 0.8rem; border: 1px solid rgba(0,0,0,0.06); }
 .sidebar ul { list-style: none; }
-.sidebar li { margin-bottom: 0.35rem; }
-.sidebar a { color: #7f1d1d; text-decoration: none; font-size: 0.875rem; }
-.sidebar a:hover { color: #991b1b; }
+.sidebar li { margin-bottom: 0.4rem; }
+.sidebar a { color: var(--xjred); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+.sidebar a:hover { color: var(--xjred-light); text-decoration: underline; }
 </style>

@@ -2,7 +2,7 @@
   <div class="landmarks-page">
     <section class="content-section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header ">
           <a-typography-title :level="2" class="section-title">{{ t('landmarks.title') }}</a-typography-title>
           <a-typography-text type="secondary">{{ t('landmarks.subtitle', { count: filteredList.length }) }}</a-typography-text>
           <div class="search-wrap">
@@ -18,7 +18,7 @@
         </div>
         <a-spin :spinning="loading" :tip="t('common.loading')">
           <a-empty v-if="!loading && filteredList.length === 0" :description="t('landmarks.noData')" />
-          <div v-else class="gallery-grid">
+          <div v-else class="gallery-grid reveal-delay-1">
             <a-card
               v-for="item in filteredList"
               :key="item.id"
@@ -116,23 +116,44 @@ watch(locale, fetchList)
 
 <style scoped>
 .content-section { padding: 2rem 0; min-height: 60vh; }
-.section-header { text-align: center; margin-bottom: 2rem; }
-.section-title { color: var(--ant-color-primary) !important; margin-bottom: 0.25rem !important; }
 .search-wrap { max-width: 600px; margin: 1.5rem auto 0; }
 
 .gallery-grid {
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
-.landmark-card { cursor: pointer; transition: transform 0.3s; overflow: hidden; }
-.landmark-card:hover { transform: translateY(-4px); }
+.landmark-card {
+  cursor: pointer;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  z-index: 1;
+}
+.landmark-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  z-index: 10;
+}
 .card-image {
-  height: 220px;
+  aspect-ratio: 4 / 3;
   margin: -1px -1px 0;
   background-size: cover;
   background-position: center;
+  transition: transform var(--transition-slow);
+  transform-origin: center bottom;
 }
+.landmark-card:hover .card-image { transform: scale(1.08); }
 .card-meta { margin-top: 0.25rem; }
-.tags { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.landmark-card :deep(.ant-card-meta-title) { color: var(--text-primary); font-weight: 600; }
+.landmark-card :deep(.ant-card-meta-description) { color: var(--text-secondary); }
+.tags { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tags :deep(.ant-tag) {
+  background: var(--bg-secondary);
+  border-color: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-sm);
+}
 </style>

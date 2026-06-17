@@ -1,0 +1,100 @@
+# 疆红数创平台 - Spring Boot 配置文件
+server:
+  port: 8080
+  servlet:
+    context-path: /travel
+  address: 0.0.0.0
+  tomcat:
+    uri-encoding: UTF-8
+    remoteip:
+      protocol-header: x-forwarded-proto
+      remote-ip-header: x-forwarded-for
+      internal-proxies: .*
+    use-relative-redirects: true
+  forward-headers-strategy: framework
+
+# Spring 配置（数据源、JPA 等必须写在 spring: 下，否则会报 Failed to determine driver class）
+spring:
+  application:
+    name: xjredtravel-springboot
+  devtools:
+    restart:
+      enabled: true
+  # 数据库配置 - MySQL（关系型数据库，适合用户、积分、路线等持久化）
+  datasource:
+    url: jdbc:mysql://localhost:3307/xjredtravel?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+    servlet:
+      content-type: text/html
+  web:
+    resources:
+      add-mappings: false
+  security:
+    user:
+      name: admin
+      password: admin123
+
+# 日志配置
+logging:
+  level:
+    com.aveline: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 自定义配置
+app:
+  name: 疆红数创
+  version: 1.0.0
+  description: 数字化技术解码新疆红色记忆
+  data:
+    import-on-startup: true
+  admin:
+    phone: "13800138000"
+    password: "123456"
+  upload:
+    dir: ./data/uploads
+    public-prefix: /travel/uploads
+  cors:
+    allowed-origins: ""  # 生产环境配置为实际域名，如 "https://example.com,https://www.example.com"
+  api:
+    deepseek:
+      key: sk-4159514604f64827a0fbf0b88b1bc11e
+      base-url: https://api.deepseek.com
+      system-prompt: |
+        你是一位专业的旅游规划师，特别擅长新疆红色旅游。
+        【核心原则】：
+        1. 你必须参考用户提供的 [实时路况] 数据（距离和耗时），综合考虑后建议最佳交通工具。
+        2. 如果建议其他交通工具（如火车），必须引用用户提供的驾车数据作为对比。
+        3. 你的回复应该亲切、专业且富有文化底蕴。请直接输出建议内容，使用 Markdown 格式以保证排版美观。
+    qweather:
+      key: 38a0a037446543d0ab9e9b5f1b4e02ca
+      host: nc7fbyx55w.re.qweatherapi.com
+    amap:
+      key: eea52c458a14115a1ed112cef08e82a5

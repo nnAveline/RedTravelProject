@@ -23,7 +23,7 @@
       </a-layout-header>
       <a-layout-content class="content">
         <router-view v-slot="{ Component, route: childRoute }">
-          <component :is="Component" :key="childRoute.fullPath" />
+          <component :is="Component" :key="childRoute.name || childRoute.path" />
         </router-view>
       </a-layout-content>
     </a-layout>
@@ -45,6 +45,7 @@ import { EditOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import api from '../api/client'
 import { getAuthMe, getProjectName, updateProjectName } from '../api/admin'
+import { clearAuthCache } from '../router'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,7 +73,7 @@ onMounted(async () => {
     const me = await getAuthMe()
     adminPhone.value = me.phone || ''
   } catch {
-    router.replace('/login?redirect=/admin')
+    adminPhone.value = ''
   }
   try {
     const res = await getProjectName()
@@ -91,6 +92,8 @@ function onMenu({ key }) {
 async function logout() {
   await api.post('/api/logout')
   localStorage.removeItem('xjred_user')
+  clearAuthCache()
+  window.dispatchEvent(new Event('storage'))
   router.push('/login')
 }
 
@@ -110,7 +113,7 @@ async function saveProjectName() {
     await updateProjectName(name)
     projectName.value = name
     window.__projectName = name
-    document.title = document.title.replace(/疆红数创|$/, name)
+    document.title = document.title.replace(/疆红数创/g, name)
     message.success('项目名称已更新')
     showEditName.value = false
   } catch {

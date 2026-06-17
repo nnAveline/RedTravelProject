@@ -277,27 +277,35 @@ public class DataImportExportService {
 
     private List<Map<String, Object>> loadJsonList(String path) {
         try (InputStream is = openResourceStream(path)) {
+            if (is == null) {
+                log.warn("JSON 文件不存在，跳过加载: {}", path);
+                return List.of();
+            }
             return objectMapper.readValue(is, new TypeReference<List<Map<String, Object>>>() {});
         } catch (Exception e) {
-            throw new IllegalStateException("加载 JSON 失败: " + path, e);
+            log.warn("加载 JSON 失败，使用空列表: {} - {}", path, e.getMessage());
+            return List.of();
         }
     }
 
     private Map<String, Map<String, Object>> loadJsonMapMap(String path) {
         try (InputStream is = openResourceStream(path)) {
+            if (is == null) {
+                log.warn("JSON 文件不存在，跳过加载: {}", path);
+                return Map.of();
+            }
             return objectMapper.readValue(is, new TypeReference<Map<String, Map<String, Object>>>() {});
         } catch (Exception e) {
-            throw new IllegalStateException("加载 JSON 失败: " + path, e);
+            log.warn("加载 JSON 失败，使用空 Map: {} - {}", path, e.getMessage());
+            return Map.of();
         }
     }
 
-    private InputStream openResourceStream(String path) throws Exception {
+    private InputStream openResourceStream(String path) {
         try {
             return new ClassPathResource(path).getInputStream();
         } catch (Exception ignored) {
-            InputStream is = getClass().getClassLoader().getResourceAsStream(path);
-            if (is != null) return is;
-            throw new IllegalStateException("classpath 中未找到: " + path);
+            return getClass().getClassLoader().getResourceAsStream(path);
         }
     }
 

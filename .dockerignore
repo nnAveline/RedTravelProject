@@ -1,0 +1,43 @@
+# Docker 构建不需要的文件，避免拷贝到 build context 拖慢构建
+
+# 注意：target/ 不能排除，Dockerfile.backend 需要 target/*.jar
+# 已不在镜像中运行 Maven，改用宿主机预编译
+
+# 前端依赖（但 dist/ 需要保留，Dockerfile.frontend 需要 COPY）
+frontend/node_modules/
+
+# IDE 配置
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+
+# 日志 & 临时文件
+*.log
+*.tmp
+
+# 上传文件（不应打包进镜像）
+data/uploads/
+
+# 文档目录里的 backup/ 子目录不需要（JSON 已打包进 JAR）
+docs/backup/
+
+# Python 脚本（非必需部署）
+__pycache__/
+*.pyc
+
+# Git
+.git/
+.gitignore
+
+# 其他
+*.md
+.DS_Store
+_match_log.txt
+build-vue.bat
+quick-check.bat
+deploy-fullstack.sh

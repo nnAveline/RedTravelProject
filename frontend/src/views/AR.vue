@@ -47,7 +47,8 @@
           </template>
         </div>
 
-        <div class="scene-section">
+        <!-- 场景复原暂时隐藏 -->
+        <!-- <div class="scene-section">
           <h2 class="section-title">{{ t('ar.sceneTitle') }}</h2>
           <p class="section-desc">{{ t('ar.sceneDesc') }}</p>
           <div class="scene-grid">
@@ -64,24 +65,24 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
       </div>
     </section>
 
-    <Teleport to="body">
+    <!-- 场景弹窗暂时隐藏 -->
+    <!-- <Teleport to="body">
       <Transition name="modal">
         <div v-if="selectedScene" class="scene-modal-overlay" @click.self="closeScene">
           <div class="scene-modal">
             <button class="modal-close" :aria-label="t('ar.close')" @click="closeScene">&times;</button>
             <h3>{{ selectedScene?.title }}</h3>
             <p class="scene-desc">{{ selectedScene?.desc }}</p>
-            <!-- 360° 全景容器 -->
             <div id="panorama" class="panorama-viewer"></div>
             <p class="scene-note">{{ t('ar.sceneNote') }}</p>
           </div>
         </div>
       </Transition>
-    </Teleport>
+    </Teleport> -->
   </div>
 </template>
 
@@ -110,33 +111,34 @@ const base = '/travel'
 const imageBase = base
 const videoSrc = base + '/videos/v1.mp4'
 
-const selectedScene = ref(null)
-const panoramaViewer = ref(null)
+// 场景复原暂时隐藏
+// const selectedScene = ref(null)
+// const panoramaViewer = ref(null)
 
 // 监听场景选择，初始化全景播放器
-watch(selectedScene,  (newScene) => {
-  if (newScene) {
-    nextTick(() => {
-      if (window.pannellum) {
-        panoramaViewer.value = window.pannellum.viewer('panorama', {
-          type: 'equirectangular',
-          panorama: imageBase + newScene.thumb,
-          autoLoad: true,
-          title: newScene.title,
-          author: '疆红数创',
-        })
-      }
-    })
-  }
-})
+// watch(selectedScene,  (newScene) => {
+//   if (newScene) {
+//     nextTick(() => {
+//       if (window.pannellum) {
+//         panoramaViewer.value = window.pannellum.viewer('panorama', {
+//           type: 'equirectangular',
+//           panorama: imageBase + newScene.thumb,
+//           autoLoad: true,
+//           title: newScene.title,
+//           author: '疆红数创',
+//         })
+//       }
+//     })
+//   }
+// })
 
-function closeScene() {
-  if (panoramaViewer.value) {
-    panoramaViewer.value.destroy()
-    panoramaViewer.value = null
-  }
-  selectedScene.value = null
-}
+// function closeScene() {
+//   if (panoramaViewer.value) {
+//     panoramaViewer.value.destroy()
+//     panoramaViewer.value = null
+//   }
+//   selectedScene.value = null
+// }
 
 const modelNames = ref([])
 const modelsLoading = ref(true)
@@ -425,11 +427,12 @@ onUnmounted(() => {
   }
 })
 
-const scenes = ref([
-  {id: 'ar1', title: '景点全景 1', desc: '红山军博园 360° 全景复原', thumb: '/images/ar1.jpg'},
-  {id: 'ar2', title: '景点全景 2', desc: '三五九旅纪念馆全景', thumb: '/images/ar2.jpg'},
-  {id: 'ar3', title: '景点全景 3', desc: '克拉玛依一号井全景', thumb: '/images/ar3.jpg'},
-])
+// 场景复原暂时隐藏
+// const scenes = ref([
+//   {id: 'ar1', title: '景点全景 1', desc: '红山军博园 360° 全景复原', thumb: '/images/ar1.jpg'},
+//   {id: 'ar2', title: '景点全景 2', desc: '三五九旅纪念馆全景', thumb: '/images/ar2.jpg'},
+//   {id: 'ar3', title: '景点全景 3', desc: '克拉玛依一号井全景', thumb: '/images/ar3.jpg'},
+// ])
 </script>
 
 <style scoped>

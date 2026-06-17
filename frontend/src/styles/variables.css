@@ -1,0 +1,62 @@
+/* ============================================
+   疆红数创 - 全局设计变量
+   核心原则：红色作为点缀色，而非主色
+   ============================================ */
+
+:root {
+  /* ----- 背景色系统 ----- */
+  --bg-primary: #faf8f5;       /* 暖米白 - 页面主背景 */
+  --bg-secondary: #f5f0eb;     /* 浅暖灰 - 卡片次级背景 */
+  --bg-tertiary: #fef2f2;      /* 极浅红 - 强调区域背景（如路线已选区） */
+  --bg-dark: #1a0a0a;          /* 深墨红 - 导航/Footer 深色模式 */
+
+  /* ----- 文字色系统 ----- */
+  --text-primary: #1f1f1f;     /* 近黑 - 主标题、正文 */
+  --text-secondary: #595959;   /* 深灰 - 副标题、描述 */
+  --text-tertiary: #8c8c8c;    /* 中灰 - 辅助文字 */
+  --text-muted: #bfbfbf;       /* 浅灰 - 禁用、占位符 */
+  --text-inverse: #ffffff;     /* 白 - 深色背景上的文字 */
+
+  /* ----- 主题红色（点缀用） ----- */
+  --xjred: #7f1d1d;
+  --xjred-light: #991b1b;
+  --xjred-lighter: #b91c1c;
+  --xjred-pale: #fca5a5;       /* 浅红 - Footer 链接等 */
+  --xjred-ghost: #fef2f2;      /* 极浅红背景 */
+
+  /* ----- 金色点缀 ----- */
+  --xjgold: #fde047;
+  --xjgold-dark: #d4a017;
+
+  /* ----- 阴影系统 ----- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
+  --shadow-red: 0 4px 16px rgba(127, 29, 29, 0.15);
+
+  /* ----- 圆角系统 ----- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* ----- 间距系统（基准 4px） ----- */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* ----- 过渡时间 ----- */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.25s ease;
+  --transition-slow: 0.4s ease;
+}

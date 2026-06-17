@@ -1,0 +1,164 @@
+{
+  "junken|kelamayi": {
+    "distanceKm": 250,
+    "driveMinutes": 180,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "junken|sanwu": {
+    "distanceKm": 450,
+    "driveMinutes": 300,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "junken|xijun": {
+    "distanceKm": 550,
+    "driveMinutes": 360,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "kelamayi|junken": {
+    "distanceKm": 250,
+    "driveMinutes": 180,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "kelamayi|sanwu": {
+    "distanceKm": 520,
+    "driveMinutes": 360,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "kelamayi|xijun": {
+    "distanceKm": 720,
+    "driveMinutes": 480,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "sanwu|junken": {
+    "distanceKm": 450,
+    "driveMinutes": 300,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "sanwu|kelamayi": {
+    "distanceKm": 520,
+    "driveMinutes": 360,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "sanwu|xijun": {
+    "distanceKm": 850,
+    "driveMinutes": 540,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "xijun|junken": {
+    "distanceKm": 550,
+    "driveMinutes": 360,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "xijun|kelamayi": {
+    "distanceKm": 720,
+    "driveMinutes": 480,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "xijun|sanwu": {
+    "distanceKm": 850,
+    "driveMinutes": 540,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "kurban|malan": {
+    "distanceKm": 800,
+    "driveMinutes": 540,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "kurban|xijun": {
+    "distanceKm": 1100,
+    "driveMinutes": 720,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "malan|kurban": {
+    "distanceKm": 800,
+    "driveMinutes": 540,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "malan|xijun": {
+    "distanceKm": 450,
+    "driveMinutes": 300,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "xijun|kurban": {
+    "distanceKm": 1100,
+    "driveMinutes": 720,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  },
+  "xijun|malan": {
+    "distanceKm": 450,
+    "driveMinutes": 300,
+    "transport": {
+      "zh": "自驾",
+      "en": "Self-drive",
+      "ug": "ئۆزلۈك ماۋشىنە"
+    }
+  }
+}

@@ -36,7 +36,7 @@
       <a-form-item label="视频 URL"><a-input v-model:value="form.videoUrl" /></a-form-item>
       <a-form-item label="建议游览时长（分钟）"><a-input-number v-model:value="form.visitDurationMinutes" :min="0" style="width: 180px" /></a-form-item>
       <a-form-item label="排序"><a-input-number v-model:value="form.sortOrder" style="width: 180px" /></a-form-item>
-      <a-form-item label="folder（旧图片路径）"><a-input v-model:value="form.folder" /></a-form-item>
+      <a-form-item label="图片目录标识（folder）"><a-input v-model:value="form.folder" /></a-form-item>
       <a-form-item label="上架">
         <a-switch v-model:checked="form.enabled" />
       </a-form-item>
@@ -147,7 +147,10 @@ async function save() {
 function beforeUpload(file) {
   uploadLandmarkImage(route.params.id, file, form.value.images.length === 0)
     .then(() => { message.success('上传成功'); load() })
-    .catch(() => message.error('上传失败'))
+    .catch((e) => {
+      const msg = e.response?.data?.error || e.message || '上传失败'
+      message.error(msg)
+    })
   return false
 }
 

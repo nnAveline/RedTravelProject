@@ -20,8 +20,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.aveline.entity.Landmark;
 import com.aveline.entity.LandmarkImage;
 import com.aveline.repository.LandmarkImageRepository;
+import com.aveline.repository.LandmarkRepository;
 import com.aveline.service.FileStorageService;
 import com.aveline.service.LandmarkContentService;
 
@@ -34,13 +36,16 @@ public class AdminLandmarkController {
     private final LandmarkContentService landmarkContentService;
     private final LandmarkImageRepository landmarkImageRepository;
     private final FileStorageService fileStorageService;
+    private final LandmarkRepository landmarkRepository;
 
     public AdminLandmarkController(LandmarkContentService landmarkContentService,
                                    LandmarkImageRepository landmarkImageRepository,
-                                   FileStorageService fileStorageService) {
+                                   FileStorageService fileStorageService,
+                                   LandmarkRepository landmarkRepository) {
         this.landmarkContentService = landmarkContentService;
         this.landmarkImageRepository = landmarkImageRepository;
         this.fileStorageService = fileStorageService;
+        this.landmarkRepository = landmarkRepository;
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -100,9 +105,12 @@ public class AdminLandmarkController {
         if (count >= MAX_IMAGES) {
             return ResponseEntity.badRequest().body(Map.of("error", "每个景点最多 " + MAX_IMAGES + " 张图片"));
         }
-        String url = fileStorageService.storeLandmarkImage(id, file);
+        Landmark landmark = landmarkRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("景点不存在"));
+        String folder = landmark.getFolder();
+        String url = fileStorageService.storeLandmarkImage(id, folder, file);
         String filename = url.substring(url.lastIndexOf('/') + 1);
-        String storagePath = fileStorageService.relativeStoragePath(id, filename);
+        String storagePath = fileStorageService.relativeStoragePath(id, folder, filename);
         boolean setCover = cover || count == 0;
         LandmarkImage image = landmarkContentService.addImage(id, url, storagePath, setCover, (int) count);
         Map<String, Object> res = new LinkedHashMap<>();

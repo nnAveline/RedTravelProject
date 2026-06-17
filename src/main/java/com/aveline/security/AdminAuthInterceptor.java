@@ -25,20 +25,20 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
             return true;
         }
         HttpSession session = request.getSession(false);
-        if (session == null) {
-            writeForbidden(response, "未登录");
+        if (session == null || session.getAttribute("userId") == null) {
+            writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "未登录");
             return false;
         }
         Object role = session.getAttribute("role");
         if (!(role instanceof UserRole userRole) || userRole != UserRole.ADMIN) {
-            writeForbidden(response, "需要管理员权限");
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, "需要管理员权限");
             return false;
         }
         return true;
     }
 
-    private void writeForbidden(HttpServletResponse response, String message) throws Exception {
-        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+    private void writeError(HttpServletResponse response, int status, String message) throws Exception {
+        response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         objectMapper.writeValue(response.getWriter(), Map.of(

@@ -2,12 +2,12 @@
   <div class="history-page">
     <section class="content-section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header ">
           <a-typography-title :level="2" class="section-title">{{ t('history.title') }}</a-typography-title>
           <a-typography-text type="secondary">{{ t('history.subtitle', { count: events.length }) }}</a-typography-text>
         </div>
       </div>
-      
+
       <a-spin :spinning="loading" :tip="t('common.loading')">
         <div v-if="!loading && events.length === 0" class="container">
           <a-empty :description="t('history.noData')" />
@@ -149,8 +149,6 @@ watch(locale, fetchEvents)
 
 <style scoped>
 .content-section { padding: 2rem 0; min-height: 60vh; }
-.section-header { text-align: center; margin-bottom: 2rem; }
-.section-title { color: var(--ant-color-primary) !important; margin-bottom: 0.25rem !important; }
 
 .history-content-layout {
   display: flex;
@@ -187,7 +185,8 @@ watch(locale, fetchEvents)
   box-shadow: 0 0 20px rgba(0,0,0,0.05);
   z-index: 1;
 }
-.timeline-card { cursor: pointer; }
+.timeline-card { cursor: pointer; transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base); border: 1px solid transparent; }
+.timeline-card:hover { transform: translateX(4px); box-shadow: var(--shadow-md); border-color: rgba(127,29,29,0.15); }
 .year { color: var(--ant-color-primary); font-size: 0.9rem; }
 .evt-title { margin: 0.35rem 0 0.5rem !important; }
 

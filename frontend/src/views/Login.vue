@@ -2,7 +2,7 @@
   <div class="login-page">
     <section class="content-section">
       <div class="container narrow">
-        <a-card class="login-card">
+        <a-card class="login-card reveal">
           <template #title>
             <a-radio-group v-model:value="mode" button-style="solid" size="large" class="mode-tabs">
               <a-radio-button value="login">{{ t('login.tabLogin') }}</a-radio-button>
@@ -40,6 +40,7 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { login as apiLogin, register as apiRegister, resetPassword as apiResetPassword } from '../api/auth'
+import { clearAuthCache } from '../router'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -115,6 +116,7 @@ async function handleSubmit() {
         try {
           localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.user))
         } catch {}
+        clearAuthCache()
         window.dispatchEvent(new Event('storage'))
         const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
         router.replace(redirect && redirect.startsWith('/') ? redirect : '/profile')
@@ -132,9 +134,24 @@ async function handleSubmit() {
 </script>
 
 <style scoped>
-.content-section { padding: 3rem 0; min-height: 50vh; }
-.narrow { max-width: 420px; margin: 0 auto; }
-.login-card { border-radius: 8px; }
+.content-section {
+  padding: 3rem 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(rgba(26,10,10,0.75), rgba(26,10,10,0.6)),
+    url('/images/棉棉籽籽主题背景图.jpg') center center no-repeat;
+  background-size: cover;
+}
+.narrow { max-width: 420px; margin: 0 auto; width: 100%; }
+.login-card {
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid rgba(255,255,255,0.3);
+}
 .mode-tabs { width: 100%; display: flex; }
 .mode-tabs :deep(.ant-radio-button-wrapper) { flex: 1; text-align: center; font-size: 0.9rem; }
 .hint { display: block; margin-bottom: 1.25rem; font-size: 0.9rem; }

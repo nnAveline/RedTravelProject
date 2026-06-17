@@ -1,0 +1,19 @@
+# ===== 单阶段：直接使用本地预构建的 JAR 包 =====
+# 避免在 Docker 容器内下载 Maven 依赖（国内网络环境下容易失败）
+# 构建前请先在宿主机执行：mvn clean package -DskipTests
+
+FROM eclipse-temurin:17-jre-jammy
+WORKDIR /app
+
+# 确保 Unicode/UTF-8 编码，解决控制台中文乱码
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
+
+# 复制本地构建好的 JAR
+COPY target/xjredtravel-springboot-1.0.0.jar app.jar
+
+# 复制知识库 Markdown 文档（KnowledgeBaseService 从 docs/ 目录读取）
+COPY docs/ docs/
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-Dfile.encoding=UTF-8", "-jar", "app.jar"]

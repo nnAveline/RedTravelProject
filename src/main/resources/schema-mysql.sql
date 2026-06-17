@@ -1,4 +1,4 @@
--- 疆行漫记 - MySQL 建表脚本（与 JPA 实体对应）
+-- 疆红数创 - MySQL 建表脚本（与 JPA 实体对应）
 -- 若使用 spring.jpa.hibernate.ddl-auto=update，Hibernate 会自动建表/更新，本文件供手动执行或参考。
 -- 数据库：xjredtravel，字符集建议 utf8mb4。
 

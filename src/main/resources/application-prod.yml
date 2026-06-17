@@ -1,0 +1,84 @@
+server:
+  port: 8080
+  address: 0.0.0.0
+  servlet:
+    context-path: /travel
+    session:
+      cookie:
+        secure: true
+        same-site: none
+  tomcat:
+    uri-encoding: UTF-8
+    remoteip:
+      protocol-header: x-forwarded-proto
+      remote-ip-header: x-forwarded-for
+      internal-proxies: .*
+    use-relative-redirects: true
+    max-threads: 200
+    min-spare-threads: 10
+    connection-timeout: 20000
+    max-connections: 8192
+    accept-count: 100
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: xjredtravel-springboot
+  datasource:
+    url: jdbc:mysql://8.130.119.197:3306/xjredtravel?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+    username: root
+    password: NewPass_2025#Aa12
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: false
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: true
+    servlet:
+      content-type: text/html
+  web:
+    resources:
+      static-locations: classpath:/static/
+      cache:
+        period: 31536000
+        cachecontrol:
+          max-age: 31536000
+      chain:
+        cache: true
+
+logging:
+  level:
+    com.aveline: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/xjredtravel.log
+    max-size: 100MB
+    max-history: 30
+
+app:
+  name: 疆红数创
+  version: 1.0.0
+  description: 数字化技术解码新疆红色记忆
+  cors:
+    allowed-origins: "https://xjredtravel.lztl.cn,https://travelapi.lztl.cn"

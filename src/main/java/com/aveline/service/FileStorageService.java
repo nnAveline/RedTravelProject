@@ -33,22 +33,54 @@ public class FileStorageService {
         return uploadRoot;
     }
 
-    public String storeLandmarkImage(String landmarkId, MultipartFile file) throws IOException {
+    public String storeLandmarkImage(String landmarkId, String folder, MultipartFile file) throws IOException {
         validate(file);
         String ext = extension(file.getOriginalFilename());
         String filename = UUID.randomUUID() + ext;
-        Path dir = uploadRoot.resolve("landmarks").resolve(landmarkId);
+        String dirName = effectiveDirName(landmarkId, folder);
+        Path dir = uploadRoot.resolve("landmarks").resolve(dirName);
         Files.createDirectories(dir);
         Path target = dir.resolve(filename);
         try (InputStream in = file.getInputStream()) {
             Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
         }
-        String relative = "landmarks/" + landmarkId + "/" + filename;
+        String relative = "landmarks/" + dirName + "/" + filename;
         return publicPrefix + "/" + relative.replace('\\', '/');
     }
 
-    public String relativeStoragePath(String landmarkId, String filename) {
-        return "landmarks/" + landmarkId + "/" + filename;
+    public String relativeStoragePath(String landmarkId, String folder, String filename) {
+        String dirName = effectiveDirName(landmarkId, folder);
+        return "landmarks/" + dirName + "/" + filename;
+    }
+
+    public void renameLandmarkImageFolder(String oldDirName, String newDirName) throws IOException {
+        if (oldDirName == null || oldDirName.isBlank() || newDirName == null || newDirName.isBlank()) return;
+        if (oldDirName.equals(newDirName)) return;
+
+        Path oldDir = uploadRoot.resolve("landmarks").resolve(oldDirName);
+        if (!Files.isDirectory(oldDir)) return;
+
+        Path newDir = uploadRoot.resolve("landmarks").resolve(newDirName);
+        if (Files.exists(newDir)) {
+            throw new IllegalArgumentException("目标上传目录已存在: " + newDirName);
+        }
+        Files.move(oldDir, newDir);
+    }
+
+    public String effectiveDirName(String landmarkId, String folder) {
+        String sanitized = sanitizeFolderName(folder);
+        return sanitized.isBlank() ? landmarkId : sanitized;
+    }
+
+    public String getPublicPrefix() {
+        return publicPrefix;
+    }
+
+    private String sanitizeFolderName(String folder) {
+        if (folder == null) return "";
+        return folder.trim()
+                .replaceAll("[\\\\/:*?\"<>|]", "_")
+                .replaceAll("\\s+", "_");
     }
 
     public void deleteFile(String storagePath) {

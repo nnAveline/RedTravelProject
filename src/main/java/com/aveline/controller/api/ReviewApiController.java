@@ -58,6 +58,10 @@ public class ReviewApiController {
             return ResponseEntity.badRequest().body(Map.of("error", "参数不完整或评分无效(1-5)"));
         }
 
+        if (reviewRepository.existsByLandmarkIdAndUserId(landmarkId, userId)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "您已评价过该景点，请勿重复评价"));
+        }
+
         String username = (String) session.getAttribute("username");
 
         Review review = reviewRepository.save(new Review(userId, username, landmarkId, rating, content));

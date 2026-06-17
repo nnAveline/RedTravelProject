@@ -30,11 +30,14 @@ public class LandmarkContentService {
 
     private final LandmarkRepository landmarkRepository;
     private final LandmarkImageRepository landmarkImageRepository;
+    private final FileStorageService fileStorageService;
 
     public LandmarkContentService(LandmarkRepository landmarkRepository,
-                                  LandmarkImageRepository landmarkImageRepository) {
+                                  LandmarkImageRepository landmarkImageRepository,
+                                  FileStorageService fileStorageService) {
         this.landmarkRepository = landmarkRepository;
         this.landmarkImageRepository = landmarkImageRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     public List<Map<String, Object>> listEnabledRaw() {
@@ -90,16 +93,26 @@ public class LandmarkContentService {
                 && newFolder != null && !newFolder.isBlank()
                 && !oldFolder.equals(newFolder)) {
             renameLegacyFolderAndImages(oldFolder, newFolder, lm);
+            renameUploadFolderAndImages(oldFolder, newFolder, lm);
         }
         return LandmarkViewMapper.toAdminMap(landmarkRepository.save(lm));
     }
 
     private void renameLegacyFolderAndImages(String oldFolder, String newFolder, Landmark lm) {
         Path imagesRoot = Path.of(System.getProperty("user.dir"), "frontend", "public", "images");
+
+        // 生产环境（jar 部署）下 frontend/public/images 不存在，仅更新数据库 URL
+        if (!Files.isDirectory(imagesRoot)) {
+            log.info("legacy 图片根目录不存在，跳过文件系统重命名，仅更新数据库 URL: {} -> {}", oldFolder, newFolder);
+            updateImageUrls(lm, oldFolder, newFolder);
+            return;
+        }
+
         Path oldDir = imagesRoot.resolve(oldFolder);
         Path newDir = imagesRoot.resolve(newFolder);
 
         if (!Files.isDirectory(oldDir)) {
+            updateImageUrls(lm, oldFolder, newFolder);
             return;
         }
 
@@ -123,22 +136,71 @@ public class LandmarkContentService {
             // 重命名文件夹本身
             Files.move(oldDir, newDir);
 
-            // 更新数据库中图片的 URL
-            String oldUrlPrefix = "/travel/images/" + oldFolder + "/";
-            String newUrlPrefix = "/travel/images/" + newFolder + "/";
-            if (lm.getImages() != null) {
-                for (LandmarkImage img : lm.getImages()) {
-                    if (img.getUrl() != null && img.getUrl().startsWith(oldUrlPrefix)) {
-                        img.setUrl(img.getUrl().replace(oldUrlPrefix, newUrlPrefix));
-                    }
-                }
-            }
-
+            updateImageUrls(lm, oldFolder, newFolder);
             log.info("重命名 legacy 图片文件夹成功: {} -> {}", oldFolder, newFolder);
         } catch (IOException e) {
             log.error("重命名 legacy 图片文件夹失败: {} -> {}", oldFolder, newFolder, e);
             throw new RuntimeException("重命名文件夹失败: " + e.getMessage(), e);
         }
+    }
+
+    private void updateImageUrls(Landmark lm, String oldFolder, String newFolder) {
+        String oldUrlPrefix = "/travel/images/" + oldFolder + "/";
+        String newUrlPrefix = "/travel/images/" + newFolder + "/";
+        if (lm.getImages() != null) {
+            for (LandmarkImage img : lm.getImages()) {
+                if (img.getUrl() != null && img.getUrl().startsWith(oldUrlPrefix)) {
+                    img.setUrl(img.getUrl().replace(oldUrlPrefix, newUrlPrefix));
+                }
+            }
+        }
+    }
+
+    private void renameUploadFolderAndImages(String oldFolder, String newFolder, Landmark lm) {
+        String oldDirName = inferCurrentUploadDirName(lm);
+        if (oldDirName == null) return; // 没有上传图片，无需处理
+
+        String newDirName = fileStorageService.effectiveDirName(lm.getId(), newFolder);
+        if (oldDirName.equals(newDirName)) return;
+
+        try {
+            fileStorageService.renameLandmarkImageFolder(oldDirName, newDirName);
+        } catch (IOException e) {
+            log.error("重命名上传图片目录失败: {} -> {}", oldDirName, newDirName, e);
+            throw new RuntimeException("重命名上传目录失败: " + e.getMessage(), e);
+        }
+
+        String publicPrefix = fileStorageService.getPublicPrefix();
+        String oldUrlPrefix = publicPrefix + "/landmarks/" + oldDirName + "/";
+        String newUrlPrefix = publicPrefix + "/landmarks/" + newDirName + "/";
+        String oldStoragePrefix = "landmarks/" + oldDirName + "/";
+        String newStoragePrefix = "landmarks/" + newDirName + "/";
+
+        if (lm.getImages() != null) {
+            for (LandmarkImage img : lm.getImages()) {
+                if (img.getUrl() != null && img.getUrl().startsWith(oldUrlPrefix)) {
+                    img.setUrl(img.getUrl().replace(oldUrlPrefix, newUrlPrefix));
+                }
+                if (img.getStoragePath() != null && img.getStoragePath().startsWith(oldStoragePrefix)) {
+                    img.setStoragePath(img.getStoragePath().replace(oldStoragePrefix, newStoragePrefix));
+                }
+            }
+        }
+    }
+
+    private String inferCurrentUploadDirName(Landmark lm) {
+        if (lm.getImages() == null || lm.getImages().isEmpty()) return null;
+        for (LandmarkImage img : lm.getImages()) {
+            String sp = img.getStoragePath();
+            if (sp != null && sp.startsWith("landmarks/")) {
+                String rest = sp.substring("landmarks/".length());
+                int slash = rest.indexOf('/');
+                if (slash > 0) {
+                    return rest.substring(0, slash);
+                }
+            }
+        }
+        return null;
     }
 
     @Transactional

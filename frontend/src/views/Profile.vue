@@ -32,7 +32,8 @@
           </div>
         </a-card>
 
-        <a-card :title="t('profile.pointsDetail')" class="profile-card">
+        <!-- 积分明细：后端暂无历史记录接口，暂隐藏 -->
+        <!-- <a-card :title="t('profile.pointsDetail')" class="profile-card">
           <a-typography-text type="secondary">{{ t('profile.pointsDetailDesc') }}</a-typography-text>
           <a-empty v-if="!pointsDetail.length" :description="t('profile.noPointsRecord')" class="empty-small" />
           <a-list v-else :data-source="pointsDetail" size="small">
@@ -40,7 +41,7 @@
               <a-list-item>{{ item.date }} {{ item.desc }} {{ item.points > 0 ? '+' : '' }}{{ item.points }}</a-list-item>
             </template>
           </a-list>
-        </a-card>
+        </a-card> -->
 
         <a-card :title="t('profile.mall')" class="profile-card">
           <a-typography-text type="secondary">{{ t('profile.mallDesc') }}</a-typography-text>
@@ -60,6 +61,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getQuizScore } from '../api/quiz'
 import { logout as apiLogout, getSession } from '../api/auth'
+import { clearAuthCache } from '../router'
 
 const USER_STORAGE_KEY = 'xjred_user'
 
@@ -108,6 +110,7 @@ async function handleLogout() {
   } catch {}
   try {
     localStorage.removeItem(USER_STORAGE_KEY)
+    clearAuthCache()
     window.dispatchEvent(new Event('storage'))
   } catch {}
   router.replace('/login')
@@ -140,6 +143,7 @@ onMounted(async () => {
     // 只有在非 401（比如网络错误）以外的明确失效情况下才清理
     if (err.response?.status === 401 || err.message === 'Session invalid') {
       localStorage.removeItem(USER_STORAGE_KEY)
+      clearAuthCache()
       window.dispatchEvent(new Event('storage'))
       router.replace('/login')
     }
@@ -152,7 +156,7 @@ onMounted(async () => {
 <style scoped>
 .profile-page { padding: 2rem 0; min-height: 60vh; }
 .narrow { max-width: 560px; margin: 0 auto; }
-.page-title { color: #7f1d1d; font-size: 1.75rem; text-align: center; margin-bottom: 1.5rem; }
+.page-title { color: var(--text-primary); font-size: 1.75rem; text-align: center; margin-bottom: 1.5rem; font-weight: 700; }
 .profile-card { margin-bottom: 1.25rem; }
 .info-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .info-label { min-width: 72px; color: rgba(0,0,0,0.65); }

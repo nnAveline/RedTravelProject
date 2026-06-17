@@ -17,6 +17,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     long countByLandmarkId(String landmarkId);
 
+    boolean existsByLandmarkIdAndUserId(String landmarkId, Long userId);
+
     long count();
 
     @Query("SELECT r.landmarkId, AVG(r.rating), COUNT(r) FROM Review r GROUP BY r.landmarkId ORDER BY AVG(r.rating) DESC")

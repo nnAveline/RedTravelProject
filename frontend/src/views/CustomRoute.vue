@@ -2,12 +2,12 @@
   <div class="custom-route-page">
     <section class="content-section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header ">
           <a-typography-title :level="2" class="section-title">{{ t('customRoute.title') }}</a-typography-title>
           <a-typography-text type="secondary">{{ t('customRoute.subtitle') }}</a-typography-text>
         </div>
 
-        <div class="route-builder">
+        <div class="route-builder  reveal-delay-1">
           <a-card :title="t('customRoute.optionalTitle')" class="panel landmarks-panel">
             <template #extra>
               <div class="panel-header-extra">
@@ -242,8 +242,8 @@ async function generateRoute() {
   const today = new Date().toISOString().slice(0, 10)
   let s = startDate.value || today
   let e = endDate.value || s
-  if (e < s) e = s
-  if (s < today) {
+  if (new Date(e) < new Date(s)) e = s
+  if (new Date(s) < new Date(today)) {
     generateError.value = t('customRoute.generateErrorDatePast')
     message.warning(generateError.value)
     return
@@ -321,8 +321,6 @@ watch(locale, fetchLandmarks)
 
 <style scoped>
 .content-section { padding: 2rem 0; min-height: 60vh; }
-.section-header { text-align: center; margin-bottom: 2rem; }
-.section-title { color: var(--ant-color-primary) !important; margin-bottom: 0.25rem !important; }
 
 .route-builder {
   display: grid;
@@ -334,6 +332,9 @@ watch(locale, fetchLandmarks)
   .route-builder { grid-template-columns: 1fr; }
 }
 .panel { min-height: 320px; }
+.landmarks-panel { background: #fff; }
+.route-panel { background: var(--bg-tertiary); }
+.route-panel :deep(.ant-card-head) { background: transparent; border-bottom-color: rgba(127,29,29,0.08); }
 .panel-header-extra { display: flex; align-items: center; gap: 0.75rem; }
 .panel-search { width: 180px; }
 .hint { font-size: 0.85rem; }

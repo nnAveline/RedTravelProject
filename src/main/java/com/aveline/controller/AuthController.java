@@ -237,21 +237,32 @@ public class AuthController {
         Map<String, Object> response = new HashMap<>();
         
         try {
-            // 参数验证
-            if (phone == null || phone.trim().isEmpty()) {
+            final String phoneTrimmed = (phone == null) ? null : phone.trim();
+            if (phoneTrimmed == null || phoneTrimmed.isEmpty()) {
                 response.put("code", 400);
                 response.put("message", "手机号不能为空");
                 return ResponseEntity.badRequest().body(response);
             }
-            
+            if (!phoneTrimmed.matches("^1\\d{10}$")) {
+                response.put("code", 400);
+                response.put("message", "手机号格式不正确");
+                return ResponseEntity.badRequest().body(response);
+            }
             if (password == null || password.trim().isEmpty()) {
                 response.put("code", 400);
                 response.put("message", "密码不能为空");
                 return ResponseEntity.badRequest().body(response);
             }
-            
+            // 校验当前登录用户只能修改自己的密码
+            String sessionPhone = (String) session.getAttribute("username");
+            if (sessionPhone == null || !sessionPhone.equals(phoneTrimmed)) {
+                response.put("code", 403);
+                response.put("message", "只能修改当前登录用户的密码");
+                return ResponseEntity.status(403).body(response);
+            }
+
             // 更新密码
-            boolean success = userService.updatePassword(phone.trim(), password);
+            boolean success = userService.updatePassword(phoneTrimmed, password);
             
             if (success) {
                 // 更新会话
