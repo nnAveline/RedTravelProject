@@ -22,6 +22,15 @@ frontend/node_modules/
 # node_modules/
 
 # =========================
+# 媒体资源（照片 / 模型 / 视频）不提交 Git / Git LFS
+# =========================
+frontend/public/images/
+frontend/public/models/
+frontend/public/videos/
+src/main/resources/static/models/
+src/main/resources/static/videos/
+
+# =========================
 # Python
 # =========================
 .venv/
