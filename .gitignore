@@ -27,8 +27,8 @@ frontend/node_modules/
 frontend/public/images/
 frontend/public/models/
 frontend/public/videos/
-src/main/resources/static/models/
-src/main/resources/static/videos/
+src/main/resources/static/
+!src/main/resources/static/.gitkeep
 
 # =========================
 # Python
