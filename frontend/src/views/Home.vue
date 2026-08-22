@@ -76,7 +76,7 @@ watch(locale, fetchLandmarks)
 .hero {
   min-height: calc(100vh - 85px);
   background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.3)),
-    url('/images/棉棉籽籽主题背景图.jpg') center center no-repeat;
+    url('/travel/images/棉棉籽籽主题背景图.jpg') center center no-repeat;
   background-size: cover;
   display: flex;
   align-items: center;

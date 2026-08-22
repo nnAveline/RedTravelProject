@@ -10,13 +10,22 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResponseErrorHandler;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import net.sourceforge.pinyin4j.PinyinHelper;
 import net.sourceforge.pinyin4j.format.HanyuPinyinCaseType;
@@ -44,6 +53,26 @@ public class WeatherService {
                 .build();
         HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
         this.restTemplate = new RestTemplate(factory);
+        // 错误处理器：和风 API 返回非 2xx 时把真实状态码/响应体打进日志，便于定位（如 key 失效、路径错误）
+        this.restTemplate.setErrorHandler(new ResponseErrorHandler() {
+            @Override
+            public boolean hasError(ClientHttpResponse response) throws IOException {
+                return HttpStatusCode.valueOf(response.getRawStatusCode()).isError();
+            }
+
+            @Override
+            public void handleError(ClientHttpResponse response) throws IOException {
+                HttpStatusCode status = HttpStatusCode.valueOf(response.getRawStatusCode());
+                String body = StreamUtils.copyToString(response.getBody(), StandardCharsets.UTF_8);
+                log.error("和风天气 API 请求失败: HTTP {} {}, 响应体: {}", status, response.getStatusText(), body);
+                if (status.is5xxServerError()) {
+                    throw new HttpServerErrorException(status, response.getStatusText(),
+                            response.getHeaders(), body.getBytes(StandardCharsets.UTF_8), null);
+                }
+                throw new HttpClientErrorException(status, response.getStatusText(),
+                        response.getHeaders(), body.getBytes(StandardCharsets.UTF_8), null);
+            }
+        });
     }
 
     /**
@@ -101,16 +130,22 @@ public class WeatherService {
      */
     public String getLocationId(String cityName) {
         if (cityName == null || cityName.isBlank()) return null;
-        
+        if (apiKey == null || apiKey.isBlank()) {
+            log.warn("和风天气 API key 未配置（环境变量 QWEATHER_API_KEY），天气功能已降级");
+            return null;
+        }
+
         // 尝试使用拼音进行搜索
         String locationQuery = cleanAndConvertToPinyin(cityName);
-        
+
         try {
-            return callGeoLookup(locationQuery, apiHost);
+            // 注意：自定义域名（*.re.qweatherapi.com）的 geo 接口路径是 /geo/v2/city/lookup，不是 /v2/city/lookup
+            return callGeoLookup(locationQuery, apiHost, "/geo/v2/city/lookup");
         } catch (Exception e) {
             log.warn("使用 apiHost 获取城市 ID 失败: {}, 正在尝试备用域名...", locationQuery);
             try {
-                return callGeoLookup(locationQuery, "geoapi.qweather.com");
+                // 官方 geo 域名走标准路径 /v2/city/lookup
+                return callGeoLookup(locationQuery, "geoapi.qweather.com", "/v2/city/lookup");
             } catch (Exception e2) {
                 log.error("获取城市 Location ID 最终失败: {}", cityName);
             }
@@ -118,8 +153,8 @@ public class WeatherService {
         return null;
     }
 
-    private String callGeoLookup(String location, String host) {
-        String url = UriComponentsBuilder.fromHttpUrl("https://" + host + "/v2/city/lookup")
+    private String callGeoLookup(String location, String host, String geoPath) {
+        String url = UriComponentsBuilder.fromHttpUrl("https://" + host + geoPath)
                 .queryParam("location", location)
                 .toUriString();
 
@@ -147,6 +182,10 @@ public class WeatherService {
      */
     public List<Map<String, Object>> getWeatherForecast(String locationId, String days) {
         if (locationId == null) return Collections.emptyList();
+        if (apiKey == null || apiKey.isBlank()) {
+            log.warn("和风天气 API key 未配置（环境变量 QWEATHER_API_KEY），天气功能已降级");
+            return Collections.emptyList();
+        }
         try {
             String url = UriComponentsBuilder.fromHttpUrl("https://" + apiHost + "/v7/weather/" + days)
                     .queryParam("location", locationId)

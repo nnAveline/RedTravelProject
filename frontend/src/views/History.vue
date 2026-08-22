@@ -14,7 +14,7 @@
         </div>
         <div v-else class="history-content-layout">
           <div class="side-image left-side">
-            <img :src="imageBase + '/images/棉棉1.jpg'" alt="棉棉1" />
+            <img :src="imageBase + '/images/棉棉1.png'" :alt="t('common.mascotMianmian')" />
           </div>
           <a-timeline class="timeline-wrap">
             <a-timeline-item
@@ -30,7 +30,7 @@
             </a-timeline-item>
           </a-timeline>
           <div class="side-image right-side">
-            <img :src="imageBase + '/images/籽籽1.jpg'" alt="籽籽1" />
+            <img :src="imageBase + '/images/籽籽1.png'" :alt="t('common.mascotZizi')" />
           </div>
         </div>
       </a-spin>

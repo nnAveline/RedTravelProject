@@ -57,6 +57,10 @@ public class AIService {
 
     @SuppressWarnings("unchecked")
     private String chat(String systemContent, String userContent, String fallback) {
+        if (apiKey == null || apiKey.isBlank()) {
+            log.warn("DeepSeek API key 未配置（环境变量 DEEPSEEK_API_KEY），AI 功能已降级为兜底文案");
+            return fallback;
+        }
         try {
             String url = baseUrl + "/chat/completions";
 

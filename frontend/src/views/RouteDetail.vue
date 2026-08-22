@@ -31,7 +31,7 @@
           <div v-if="route.aiSuggestion" class="ai-suggestion-block">
             <div class="ai-header">
               <span class="ai-icon">🤖</span>
-              <span class="ai-label">AI 行程规划师建议</span>
+              <span class="ai-label">{{ t('routeDetail.aiSuggestion') }}</span>
             </div>
             <div class="ai-content markdown-body" v-html="renderedAiSuggestion"></div>
           </div>

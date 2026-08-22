@@ -140,7 +140,7 @@ async function handleSubmit() {
   display: flex;
   align-items: center;
   background: linear-gradient(rgba(26,10,10,0.75), rgba(26,10,10,0.6)),
-    url('/images/棉棉籽籽主题背景图.jpg') center center no-repeat;
+    url('/travel/images/棉棉籽籽主题背景图.jpg') center center no-repeat;
   background-size: cover;
 }
 .narrow { max-width: 420px; margin: 0 auto; width: 100%; }

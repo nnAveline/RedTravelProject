@@ -5,8 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.aveline.entity.HistoryEvent;
 import com.aveline.entity.Landmark;
 import com.aveline.entity.LandmarkImage;
+import com.aveline.entity.QaItem;
 import com.aveline.entity.QuizQuestion;
 import com.aveline.util.JsonDataHelper;
 
@@ -24,7 +26,6 @@ public final class LandmarkViewMapper {
         out.put("location", JsonDataHelper.parseMap(lm.getLocationJson()));
         out.put("type", JsonDataHelper.parseMap(lm.getTypeJson()));
         out.put("level", JsonDataHelper.parseMap(lm.getLevelJson()));
-        out.put("tags", JsonDataHelper.parseMap(lm.getTagsJson()));
         out.put("简介", JsonDataHelper.parseMap(lm.getIntroJson()));
         String cover = resolveCoverUrl(lm);
         if (cover != null) {
@@ -41,8 +42,6 @@ public final class LandmarkViewMapper {
         out.put("openTime", lm.getOpenTime());
         out.put("coordinates", lm.getCoordinates());
         out.put("visitDurationMinutes", lm.getVisitDurationMinutes());
-        out.put("transportation", lm.getTransportation());
-        out.put("value", lm.getValueText());
         out.put("videoUrl", lm.getVideoUrl());
 
         String mainImage = resolveCoverUrl(lm);
@@ -96,8 +95,6 @@ public final class LandmarkViewMapper {
         out.put("openTime", lm.getOpenTime());
         out.put("coordinates", lm.getCoordinates());
         out.put("visitDurationMinutes", lm.getVisitDurationMinutes());
-        out.put("transportation", lm.getTransportation());
-        out.put("valueText", lm.getValueText());
         out.put("videoUrl", lm.getVideoUrl());
         out.put("sortOrder", lm.getSortOrder());
         out.put("enabled", lm.getEnabled());
@@ -105,7 +102,6 @@ public final class LandmarkViewMapper {
         out.put("location", JsonDataHelper.parseMap(lm.getLocationJson()));
         out.put("type", JsonDataHelper.parseMap(lm.getTypeJson()));
         out.put("level", JsonDataHelper.parseMap(lm.getLevelJson()));
-        out.put("tags", JsonDataHelper.parseMap(lm.getTagsJson()));
         out.put("intro", JsonDataHelper.parseMap(lm.getIntroJson()));
         List<Map<String, Object>> images = new ArrayList<>();
         if (lm.getImages() != null) {
@@ -150,8 +146,6 @@ public final class LandmarkViewMapper {
         if (body.containsKey("phone")) lm.setPhone(str(body.get("phone")));
         if (body.containsKey("openTime")) lm.setOpenTime(str(body.get("openTime")));
         if (body.containsKey("coordinates")) lm.setCoordinates(str(body.get("coordinates")));
-        if (body.containsKey("transportation")) lm.setTransportation(str(body.get("transportation")));
-        if (body.containsKey("valueText")) lm.setValueText(str(body.get("valueText")));
         if (body.containsKey("videoUrl")) lm.setVideoUrl(str(body.get("videoUrl")));
         if (body.containsKey("visitDurationMinutes") && body.get("visitDurationMinutes") instanceof Number n) {
             lm.setVisitDurationMinutes(n.intValue());
@@ -164,7 +158,6 @@ public final class LandmarkViewMapper {
         if (body.containsKey("location")) lm.setLocationJson(JsonDataHelper.toJson(body.get("location")));
         if (body.containsKey("type")) lm.setTypeJson(JsonDataHelper.toJson(body.get("type")));
         if (body.containsKey("level")) lm.setLevelJson(JsonDataHelper.toJson(body.get("level")));
-        if (body.containsKey("tags")) lm.setTagsJson(JsonDataHelper.toJson(body.get("tags")));
         if (body.containsKey("intro")) lm.setIntroJson(JsonDataHelper.toJson(body.get("intro")));
     }
 
@@ -187,6 +180,52 @@ public final class LandmarkViewMapper {
             q.setSortOrder(n.intValue());
         }
         if (body.containsKey("enabled")) q.setEnabled(Boolean.TRUE.equals(body.get("enabled")));
+    }
+
+    public static void applyHistoryFromMap(HistoryEvent e, Map<String, Object> body) {
+        if (body.containsKey("year") && body.get("year") instanceof Number n) {
+            e.setYear(n.intValue());
+        }
+        if (body.containsKey("title")) e.setTitleJson(JsonDataHelper.toJson(body.get("title")));
+        if (body.containsKey("desc")) e.setDescJson(JsonDataHelper.toJson(body.get("desc")));
+        if (body.containsKey("detail")) e.setDetailJson(JsonDataHelper.toJson(body.get("detail")));
+        if (body.containsKey("images")) e.setImagesJson(JsonDataHelper.toJson(body.get("images")));
+        if (body.containsKey("sortOrder") && body.get("sortOrder") instanceof Number n) {
+            e.setSortOrder(n.intValue());
+        }
+        if (body.containsKey("enabled")) e.setEnabled(Boolean.TRUE.equals(body.get("enabled")));
+    }
+
+    public static void applyQaFromMap(QaItem q, Map<String, Object> body) {
+        if (body.containsKey("question")) q.setQuestionJson(JsonDataHelper.toJson(body.get("question")));
+        if (body.containsKey("answer")) q.setAnswerJson(JsonDataHelper.toJson(body.get("answer")));
+        if (body.containsKey("category")) q.setCategoryJson(JsonDataHelper.toJson(body.get("category")));
+        if (body.containsKey("sourceFact")) q.setSourceFact(str(body.get("sourceFact")));
+        if (body.containsKey("sortOrder") && body.get("sortOrder") instanceof Number n) {
+            q.setSortOrder(n.intValue());
+        }
+        if (body.containsKey("enabled")) q.setEnabled(Boolean.TRUE.equals(body.get("enabled")));
+    }
+
+    public static Map<String, Object> historyEventToMap(HistoryEvent e) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("year", e.getYear());
+        out.put("title", JsonDataHelper.parseMap(e.getTitleJson()));
+        out.put("desc", JsonDataHelper.parseMap(e.getDescJson()));
+        out.put("detail", JsonDataHelper.parseMap(e.getDetailJson()));
+        Object images = JsonDataHelper.parse(e.getImagesJson());
+        if (images != null) out.put("images", images);
+        return out;
+    }
+
+    public static Map<String, Object> qaItemToMap(QaItem q) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", q.getId());
+        out.put("question", JsonDataHelper.parseMap(q.getQuestionJson()));
+        out.put("answer", JsonDataHelper.parseMap(q.getAnswerJson()));
+        out.put("category", JsonDataHelper.parseMap(q.getCategoryJson()));
+        if (q.getSourceFact() != null) out.put("source_fact", q.getSourceFact());
+        return out;
     }
 
     private static String str(Object v) {

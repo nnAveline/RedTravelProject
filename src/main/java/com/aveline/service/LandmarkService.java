@@ -4,12 +4,16 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import com.aveline.mapper.LandmarkViewMapper;
+import com.aveline.repository.HistoryEventRepository;
+import com.aveline.repository.QaItemRepository;
 import com.aveline.util.LocaleResolver;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,7 +22,7 @@ import jakarta.annotation.PostConstruct;
 
 /**
  * 地标与历史数据服务。
- * 景点与题目从 MySQL 读取；历史/问答/距离仍从 JSON 加载。
+ * 景点、题目、历史事件、问答均从 MySQL 读取；距离矩阵仍从 JSON 加载。
  */
 @Service
 public class LandmarkService {
@@ -28,24 +32,25 @@ public class LandmarkService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final LandmarkContentService landmarkContentService;
     private final QuizContentService quizContentService;
+    private final HistoryEventRepository historyEventRepository;
+    private final QaItemRepository qaItemRepository;
 
-    private List<Map<String, Object>> historyEvents;
-    private List<Map<String, Object>> qaList;
     private Map<String, Map<String, Object>> distances;
 
     public LandmarkService(LandmarkContentService landmarkContentService,
-                           QuizContentService quizContentService) {
+                           QuizContentService quizContentService,
+                           HistoryEventRepository historyEventRepository,
+                           QaItemRepository qaItemRepository) {
         this.landmarkContentService = landmarkContentService;
         this.quizContentService = quizContentService;
+        this.historyEventRepository = historyEventRepository;
+        this.qaItemRepository = qaItemRepository;
     }
 
     @PostConstruct
     public void loadStaticJson() {
-        historyEvents = loadJsonList("data/history-events.json");
-        qaList = loadJsonList("data/qa.json");
         distances = loadJsonMapMap("data/distances.json");
-        log.info("LandmarkService 静态 JSON 加载完成: 历史事件={}, 问答={}, 距离={}",
-                size(historyEvents), size(qaList), size(distances));
+        log.info("LandmarkService 静态 JSON 加载完成: 距离={}", size(distances));
     }
 
     private static int size(List<?> list) { return list == null ? 0 : list.size(); }
@@ -98,11 +103,15 @@ public class LandmarkService {
     }
 
     public List<Map<String, Object>> getHistoryEvents() {
-        return historyEvents;
+        return historyEventRepository.findByEnabledTrueOrderBySortOrderAscIdAsc().stream()
+                .map(LandmarkViewMapper::historyEventToMap)
+                .collect(Collectors.toList());
     }
 
     public List<Map<String, Object>> getQaList() {
-        return qaList;
+        return qaItemRepository.findByEnabledTrueOrderBySortOrderAscIdAsc().stream()
+                .map(LandmarkViewMapper::qaItemToMap)
+                .collect(Collectors.toList());
     }
 
     public List<Map<String, Object>> getQuizList() {

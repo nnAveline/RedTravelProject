@@ -33,6 +33,16 @@ public final class JsonDataHelper {
         }
     }
 
+    /** 解析任意 JSON（对象返回 Map，数组返回 List）。 */
+    public static Object parse(String json) {
+        if (json == null || json.isBlank()) return null;
+        try {
+            return MAPPER.readValue(json, Object.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public static List<Integer> parseIntList(String json) {
         if (json == null || json.isBlank()) return List.of();
         try {

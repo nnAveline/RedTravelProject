@@ -8,17 +8,18 @@ import java.util.Map;
 
 /**
  * 多语言解析：从嵌套 Map/List 中按 locale 解析出文案。
- * 规则：若某 Map 的 key 仅为语言码（zh/en/ug），则视为多语言对象，取对应 locale 的字符串（缺则回退 zh）。
+ * 规则：若某 Map 的 key 仅为语言码，则视为多语言对象，取对应 locale 的字符串（缺则回退默认语言）。
+ * 语言清单由 {@link Lang} 单一维护。
  */
 public final class LocaleResolver {
 
-    private static final String FALLBACK = "zh";
-    private static final java.util.Set<String> LOCALE_KEYS = java.util.Set.of("zh", "en", "ug");
+    private static final String FALLBACK = Lang.DEFAULT.code();
+    private static final java.util.Set<String> LOCALE_KEYS = Lang.CODES;
 
     private LocaleResolver() {}
 
     /**
-     * 判断 map 是否为“多语言对象”（仅含 zh/en/ug 键）
+     * 判断 map 是否为“多语言对象”（仅含语言码键）
      */
     public static boolean isI18nMap(Map<String, Object> map) {
         if (map == null || map.isEmpty()) return false;

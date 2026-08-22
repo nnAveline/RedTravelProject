@@ -11,9 +11,7 @@
         </a-select>
       </a-form-item>
       <a-tabs v-model:activeKey="localeTab">
-        <a-tab-pane key="zh" tab="中文" />
-        <a-tab-pane key="en" tab="English" />
-        <a-tab-pane key="ug" tab="维吾尔语" />
+        <a-tab-pane v-for="loc in supportedLocales" :key="loc.code" :tab="loc.name" />
       </a-tabs>
       <a-form-item label="题目">
         <a-textarea v-model:value="form.question[localeTab]" :rows="2" />
@@ -52,6 +50,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
+import { supportedLocales, localeCodes, makeEmptyI18n } from '../../i18n'
 import { getAdminQuiz, updateAdminQuiz } from '../../api/admin'
 
 const route = useRoute()
@@ -68,22 +67,14 @@ function setCorrectIndices(val) {
   form.value.correctIndices = val.split(/[,，]/).map((s) => parseInt(s.trim(), 10)).filter((n) => !Number.isNaN(n))
 }
 
-function emptyI18n() {
-  return { zh: '', en: '', ug: '' }
-}
-
-function emptyOptions() {
-  return { zh: ['', '', '', ''], en: [], ug: [] }
-}
-
 function normalize(data) {
   return {
     ...data,
-    question: { ...emptyI18n(), ...(data.question || {}) },
-    options: { ...emptyOptions(), ...(data.options || {}) },
-    category: { ...emptyI18n(), ...(data.category || {}) },
-    explanation: { ...emptyI18n(), ...(data.explanation || {}) },
-    correctText: { ...emptyI18n(), ...(data.correctText || {}) },
+    question: { ...makeEmptyI18n(), ...(data.question || {}) },
+    options: { ...makeEmptyI18n([]), ...(data.options || {}) },
+    category: { ...makeEmptyI18n(), ...(data.category || {}) },
+    explanation: { ...makeEmptyI18n(), ...(data.explanation || {}) },
+    correctText: { ...makeEmptyI18n(), ...(data.correctText || {}) },
     correctIndices: data.correctIndices || [],
     sortOrder: data.sortOrder ?? 0,
     enabled: data.enabled !== false,
@@ -91,7 +82,7 @@ function normalize(data) {
 }
 
 function addOption() {
-  ;['zh', 'en', 'ug'].forEach((loc) => {
+  localeCodes.forEach((loc) => {
     if (!form.value.options[loc]) form.value.options[loc] = []
     form.value.options[loc].push('')
   })

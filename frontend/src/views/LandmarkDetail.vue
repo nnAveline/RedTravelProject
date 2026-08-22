@@ -9,8 +9,8 @@
       </section>
       <div class="container stats-bar" v-if="detail.clickCount !== undefined || detail.avgRating !== undefined">
         <a-space size="large">
-          <span>👁 {{ detail.clickCount || 0 }} 次浏览</span>
-          <span>⭐ {{ detail.avgRating || 0 }} ({{ detail.ratingCount || 0 }} 评价)</span>
+          <span>👁 {{ detail.clickCount || 0 }} {{ t('review.views') }}</span>
+          <span>⭐ {{ detail.avgRating || 0 }} ({{ detail.ratingCount || 0 }} {{ t('review.reviewCount') }})</span>
         </a-space>
       </div>
       <div class="container main-grid">
@@ -48,20 +48,6 @@
             <h4><span class="card-icon">🕐</span>{{ t('landmarkDetail.opening') }}</h4>
             <p>{{ detail.openingHours }}</p>
           </section>
-          <section class="card">
-            <h4><span class="card-icon">🚗</span>{{ t('landmarkDetail.transport') }}</h4>
-            <p>{{ detail.transportation }}</p>
-          </section>
-          <section class="card">
-            <h4><span class="card-icon">⭐</span>{{ t('landmarkDetail.value') }}</h4>
-            <p>{{ detail.value }}</p>
-          </section>
-          <section class="card" v-if="detail.tags?.length">
-            <h4><span class="card-icon">🏷️</span>{{ t('landmarkDetail.relatedTopics') }}</h4>
-            <div class="taglist">
-              <span v-for="t in detail.tags" :key="t" class="tag">{{ t }}</span>
-            </div>
-          </section>
           <section class="card" v-if="detail.relatedLinks?.length">
             <h4><span class="card-icon">🔗</span>{{ t('landmarkDetail.recommended') }}</h4>
             <ul>
@@ -75,10 +61,10 @@
 
       <!-- 评价区域 -->
       <div class="container review-section reveal-delay-1">
-        <h2 class="review-title">游客评价</h2>
+        <h2 class="review-title">{{ t('review.title') }}</h2>
         <a-spin v-if="reviewLoading" />
         <template v-else>
-          <div v-if="reviews.length === 0" style="color:#9ca3af;padding:1rem 0;">暂无评价，来说说你的感受吧</div>
+          <div v-if="reviews.length === 0" style="color:#9ca3af;padding:1rem 0;">{{ t('review.empty') }}</div>
           <div v-for="r in reviews" :key="r.id" class="review-item">
             <div class="review-header">
               <span class="review-user">{{ r.username }}</span>
@@ -88,12 +74,12 @@
           </div>
         </template>
         <div class="review-form">
-          <h4>写评价</h4>
+          <h4>{{ t('review.write') }}</h4>
           <div class="rating-input">
             <a-rate v-model:value="myRating" :count="5" />
           </div>
-          <a-textarea v-model:value="myContent" placeholder="分享你的参观感受..." :rows="3" />
-          <a-button type="primary" :loading="submitting" @click="submitReview" style="margin-top:8px">提交评价</a-button>
+          <a-textarea v-model:value="myContent" :placeholder="t('review.placeholder')" :rows="3" />
+          <a-button type="primary" :loading="submitting" @click="submitReview" style="margin-top:8px">{{ t('review.submit') }}</a-button>
         </div>
       </div>
     </template>
@@ -199,13 +185,13 @@ async function submitReview() {
   submitting.value = true
   try {
     await submitReviewApi(id, myRating.value, myContent.value)
-    message.success('评价已提交')
+    message.success(t('review.submitted'))
     myContent.value = ''
     myRating.value = 5
     await fetchReviews()
     await fetchDetail()
   } catch (e) {
-    message.error(e.response?.data?.error || '提交失败，请先登录')
+    message.error(e.response?.data?.error || t('review.submitFailedLogin'))
   } finally {
     submitting.value = false
   }
@@ -356,8 +342,6 @@ onMounted(fetchReviews)
   margin-bottom: 0.5rem;
 }
 .sidebar p { color: var(--text-secondary); font-size: 0.875rem; line-height: 1.6; }
-.taglist { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.tag { background: var(--bg-primary); color: var(--text-secondary); padding: 0.3rem 0.7rem; border-radius: var(--radius-sm); font-size: 0.8rem; border: 1px solid rgba(0,0,0,0.06); }
 .sidebar ul { list-style: none; }
 .sidebar li { margin-bottom: 0.4rem; }
 .sidebar a { color: var(--xjred); text-decoration: none; font-size: 0.875rem; font-weight: 500; }

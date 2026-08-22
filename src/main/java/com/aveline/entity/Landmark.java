@@ -45,12 +45,6 @@ public class Landmark {
     @Column(name = "visit_duration_minutes")
     private Integer visitDurationMinutes = 60;
 
-    @Column(length = 512)
-    private String transportation;
-
-    @Column(name = "value_text", columnDefinition = "TEXT")
-    private String valueText;
-
     @Column(name = "video_url", length = 512)
     private String videoUrl;
 
@@ -65,9 +59,6 @@ public class Landmark {
 
     @Column(name = "level_json", columnDefinition = "JSON")
     private String levelJson;
-
-    @Column(name = "tags_json", columnDefinition = "JSON")
-    private String tagsJson;
 
     @Column(name = "intro_json", columnDefinition = "JSON")
     private String introJson;
@@ -106,10 +97,6 @@ public class Landmark {
     public void setCoordinates(String coordinates) { this.coordinates = coordinates; }
     public Integer getVisitDurationMinutes() { return visitDurationMinutes; }
     public void setVisitDurationMinutes(Integer visitDurationMinutes) { this.visitDurationMinutes = visitDurationMinutes; }
-    public String getTransportation() { return transportation; }
-    public void setTransportation(String transportation) { this.transportation = transportation; }
-    public String getValueText() { return valueText; }
-    public void setValueText(String valueText) { this.valueText = valueText; }
     public String getVideoUrl() { return videoUrl; }
     public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
     public String getTitleJson() { return titleJson; }
@@ -120,8 +107,6 @@ public class Landmark {
     public void setTypeJson(String typeJson) { this.typeJson = typeJson; }
     public String getLevelJson() { return levelJson; }
     public void setLevelJson(String levelJson) { this.levelJson = levelJson; }
-    public String getTagsJson() { return tagsJson; }
-    public void setTagsJson(String tagsJson) { this.tagsJson = tagsJson; }
     public String getIntroJson() { return introJson; }
     public void setIntroJson(String introJson) { this.introJson = introJson; }
     public Integer getSortOrder() { return sortOrder; }

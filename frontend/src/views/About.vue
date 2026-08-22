@@ -119,7 +119,7 @@ const blindBoxSeries = computed(() => [
       'about.blindBox.mmzz.desc',
       '围绕新疆红色场馆与原创 IP 联动打造，通过更轻量的潮玩表达，把历史记忆与文旅纪念感做成可收藏的系列内容。'
     ),
-    items: makeItems('棉棉籽籽盲盒', 4, 'mmzz', '棉棉籽籽盲盒'),
+    items: makeItems('棉棉籽籽', 4, 'mmzz', '棉棉籽籽盲盒'),
   },
   {
     id: 'mm',
@@ -129,7 +129,7 @@ const blindBoxSeries = computed(() => [
       'about.blindBox.mm.desc',
       '提取新疆风物、民俗与日常生活中的温暖意象，用统一的角色语言去呈现地域文化。'
     ),
-    items: makeItems('棉棉盲盒', 6, 'mm', '棉棉盲盒'),
+    items: makeItems('棉棉', 6, 'mm', '棉棉盲盒'),
   },
   {
     id: 'zz',
@@ -139,7 +139,7 @@ const blindBoxSeries = computed(() => [
       'about.blindBox.zz.desc',
       '聚焦新疆本土非遗、民俗与田园风物，将文化细节压缩进单个角色造型里，兼顾收藏陈列与年轻化传播。'
     ),
-    items: makeItems('籽籽盲盒', 6, 'zz', '籽籽盲盒'),
+    items: makeItems('籽籽', 6, 'zz', '籽籽盲盒'),
   },
 ])
 

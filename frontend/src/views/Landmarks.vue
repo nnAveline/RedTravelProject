@@ -32,9 +32,6 @@
                   <div class="card-meta">
                     <a-typography-text type="secondary">📍 {{ item.location }}</a-typography-text>
                     <a-typography-paragraph type="secondary" :ellipsis="{ rows: 2 }">{{ item.简介 || item.description || t('landmarks.defaultDesc') }}</a-typography-paragraph>
-                    <div class="tags">
-                      <a-tag v-for="t in (item.tags || []).slice(0, 3)" :key="t">{{ t }}</a-tag>
-                    </div>
                   </div>
                 </template>
               </a-card-meta>
@@ -68,8 +65,7 @@ const filteredList = computed(() => {
     const title = (item.title || '').toLowerCase()
     const location = (item.location || '').toLowerCase()
     const desc = (item.简介 || item.description || '').toLowerCase()
-    const tags = (item.tags || []).join(',').toLowerCase()
-    return title.includes(query) || location.includes(query) || desc.includes(query) || tags.includes(query)
+    return title.includes(query) || location.includes(query) || desc.includes(query)
   })
 })
 
@@ -147,13 +143,4 @@ watch(locale, fetchList)
 .card-meta { margin-top: 0.25rem; }
 .landmark-card :deep(.ant-card-meta-title) { color: var(--text-primary); font-weight: 600; }
 .landmark-card :deep(.ant-card-meta-description) { color: var(--text-secondary); }
-.tags { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.tags :deep(.ant-tag) {
-  background: var(--bg-secondary);
-  border-color: transparent;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  padding: 0 0.6rem;
-  border-radius: var(--radius-sm);
-}
 </style>

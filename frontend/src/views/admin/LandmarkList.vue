@@ -51,6 +51,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
+import { makeEmptyI18n } from '../../i18n'
 import { listAdminLandmarks, createAdminLandmark, disableAdminLandmark } from '../../api/admin'
 
 const router = useRouter()
@@ -106,12 +107,11 @@ async function create() {
     await createAdminLandmark({
       id: newId.value.trim(),
       folder: newTitleZh.value.trim(),
-      title: { zh: newTitleZh.value.trim(), en: '', ug: '' },
-      location: { zh: '新疆', en: 'Xinjiang', ug: 'شىنجاڭ' },
-      type: { zh: '红色地标', en: 'Red landmark', ug: 'قىزىل بەلگە' },
-      level: { zh: '', en: '', ug: '' },
-      tags: { zh: ['红色记忆'], en: ['Red memory'], ug: ['قىزىل ئەسىر'] },
-      intro: { zh: '', en: '', ug: '' },
+      title: { ...makeEmptyI18n(), zh: newTitleZh.value.trim() },
+      location: { zh: '新疆', en: 'Xinjiang', ug: 'شىنجاڭ', ru: 'Синьцзян' },
+      type: { zh: '红色地标', en: 'Red landmark', ug: 'قىزىل بەلگە', ru: 'Красный памятник' },
+      level: makeEmptyI18n(),
+      intro: makeEmptyI18n(),
       category: 'heritage',
       enabled: true,
     })

@@ -223,7 +223,7 @@ async function saveRoute() {
   } catch (err) {
     console.error('保存路线失败:', err)
     if (err?.response?.status === 401) {
-      message.error('请先登录')
+      message.error(t('customRoute.loginRequired'))
       router.push('/login')
     } else {
       message.error(t('common.error') || '保存失败')
@@ -268,9 +268,9 @@ async function generateRoute() {
   }  catch (err) {
     console.error('生成行程详情:', err) // 打印完整错误
   if (err.code === 'ECONNABORTED') {
-      message.error('AI 生成时间较长，请稍后再试或检查网络')
+      message.error(t('customRoute.aiTimeout'))
   } else if (err?.response?.status === 401) {
-      message.error('请先登录')
+      message.error(t('customRoute.loginRequired'))
       router.push('/login')
     } else if (err?.response?.status === 400) {
       generateError.value = t('customRoute.generateErrorDatePast') + ' ' + t('customRoute.generateErrorRange')

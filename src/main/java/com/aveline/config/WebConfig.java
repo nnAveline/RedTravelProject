@@ -44,15 +44,17 @@ public class WebConfig implements WebMvcConfigurer {
                 .addResourceLocations(frontendImagesPath, "classpath:/static/images/")
                 .setCachePeriod(0);
 
-        registry.addResourceHandler("/travel/models/**")
+        // 注意：应用 context-path=/travel，Tomcat 剥掉前缀后 Spring 看到的是不带 /travel 的路径，
+        // 因此每个 handler 都同时注册「不带前缀」与「带前缀」两种模式（与上方 assets/images 保持一致）。
+        registry.addResourceHandler("/models/**", "/travel/models/**")
                 .addResourceLocations(frontendModelsPath, "classpath:/static/models/")
                 .setCachePeriod(0);
 
-        registry.addResourceHandler("/travel/videos/**")
+        registry.addResourceHandler("/videos/**", "/travel/videos/**")
                 .addResourceLocations(frontendVideosPath, "classpath:/static/videos/")
                 .setCachePeriod(0);
 
-        registry.addResourceHandler("/travel/fonts/**")
+        registry.addResourceHandler("/fonts/**", "/travel/fonts/**")
                 .addResourceLocations("classpath:/static/fonts/")
                 .setCachePeriod(0);
 
@@ -71,6 +73,11 @@ public class WebConfig implements WebMvcConfigurer {
 
         registry.addResourceHandler("/js/**")
                 .addResourceLocations("classpath:/static/js/")
+                .setCachePeriod(0);
+
+        // SPA 入口 index.html（前端路由回退到它）
+        registry.addResourceHandler("/index.html", "/travel/index.html")
+                .addResourceLocations("classpath:/static/")
                 .setCachePeriod(0);
 
         registry.addResourceHandler("/favicon.ico")

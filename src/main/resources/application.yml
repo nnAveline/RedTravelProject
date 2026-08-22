@@ -85,8 +85,9 @@ app:
     allowed-origins: ""  # 生产环境配置为实际域名，如 "https://example.com,https://www.example.com"
   api:
     deepseek:
-      key: sk-4159514604f64827a0fbf0b88b1bc11e
-      base-url: https://api.deepseek.com
+      # 密钥从环境变量 DEEPSEEK_API_KEY 加载；未配置时 AI 功能优雅降级（返回兜底文案）
+      key: ${DEEPSEEK_API_KEY:}
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
       system-prompt: |
         你是一位专业的旅游规划师，特别擅长新疆红色旅游。
         【核心原则】：
@@ -94,7 +95,9 @@ app:
         2. 如果建议其他交通工具（如火车），必须引用用户提供的驾车数据作为对比。
         3. 你的回复应该亲切、专业且富有文化底蕴。请直接输出建议内容，使用 Markdown 格式以保证排版美观。
     qweather:
-      key: 38a0a037446543d0ab9e9b5f1b4e02ca
-      host: nc7fbyx55w.re.qweatherapi.com
+      # 密钥从环境变量 QWEATHER_API_KEY 加载；未配置时天气功能优雅降级（前端显示"无法获取"）
+      key: ${QWEATHER_API_KEY:}
+      host: ${QWEATHER_HOST:nc7fbyx55w.re.qweatherapi.com}
     amap:
-      key: eea52c458a14115a1ed112cef08e82a5
+      # 密钥从环境变量 AMAP_API_KEY 加载；未配置时地图/路径规划功能优雅降级
+      key: ${AMAP_API_KEY:}

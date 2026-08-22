@@ -405,8 +405,8 @@ public class RoutesApiController {
         return mapService.searchPoi(title);
     }
 
-    private static final Map<String, String> SUGGESTION_TIGHT_ZH = Map.of("zh", "部分单日行程较紧，建议减少景点或增加天数。", "en", "Some day trips are quite tight; consider fewer stops or more days.", "ug", "بەزى كۈنلۈك سەپەرلەر تېخىمۇ قىيىن؛ تەكلىپ قىلىنىدۇ: توقۇنۇش ئورۇنلىرىنى ئازايتىڭ ياكى كۈن سانىنى كۆپەيتىڭ.");
-    private static final Map<String, String> SUGGESTION_OK_ZH = Map.of("zh", "行程安排合理。", "en", "The itinerary is reasonable.", "ug", "سەپەر تەرتىپى مۇناسىۋەتلىك.");
+    private static final Map<String, String> SUGGESTION_TIGHT_ZH = Map.of("zh", "部分单日行程较紧，建议减少景点或增加天数。", "en", "Some day trips are quite tight; consider fewer stops or more days.", "ug", "بەزى كۈنلۈك سەپەرلەر تېخىمۇ قىيىن؛ تەكلىپ قىلىنىدۇ: توقۇنۇش ئورۇنلىرىنى ئازايتىڭ ياكى كۈن سانىنى كۆپەيتىڭ.", "ru", "Некоторые однодневные маршруты довольно плотные; стоит сократить число пунктов или увеличить количество дней.");
+    private static final Map<String, String> SUGGESTION_OK_ZH = Map.of("zh", "行程安排合理。", "en", "The itinerary is reasonable.", "ug", "سەپەر تەرتىپى مۇناسىۋەتلىك.", "ru", "Маршрут составлен рационально.");
 
     private String suggestionForLocale(boolean tight, String loc) {
         Map<String, String> map = tight ? SUGGESTION_TIGHT_ZH : SUGGESTION_OK_ZH;

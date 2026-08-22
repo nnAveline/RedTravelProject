@@ -59,6 +59,46 @@ export function disableAdminQuiz(id) {
   return api.delete(`/api/admin/quiz/${id}`).then((res) => res.data)
 }
 
+export function listAdminHistory(page = 0, size = 100) {
+  return api.get('/api/admin/history', { params: { page, size } }).then((res) => res.data)
+}
+
+export function getAdminHistory(id) {
+  return api.get(`/api/admin/history/${id}`).then((res) => res.data)
+}
+
+export function createAdminHistory(body) {
+  return api.post('/api/admin/history', body).then((res) => res.data)
+}
+
+export function updateAdminHistory(id, body) {
+  return api.put(`/api/admin/history/${id}`, body).then((res) => res.data)
+}
+
+export function disableAdminHistory(id) {
+  return api.delete(`/api/admin/history/${id}`).then((res) => res.data)
+}
+
+export function listAdminQa(page = 0, size = 20) {
+  return api.get('/api/admin/qa', { params: { page, size } }).then((res) => res.data)
+}
+
+export function getAdminQa(id) {
+  return api.get(`/api/admin/qa/${id}`).then((res) => res.data)
+}
+
+export function createAdminQa(body) {
+  return api.post('/api/admin/qa', body).then((res) => res.data)
+}
+
+export function updateAdminQa(id, body) {
+  return api.put(`/api/admin/qa/${id}`, body).then((res) => res.data)
+}
+
+export function disableAdminQa(id) {
+  return api.delete(`/api/admin/qa/${id}`).then((res) => res.data)
+}
+
 export function importLandmarks() {
   return api.post('/api/admin/import/landmarks').then((res) => res.data)
 }

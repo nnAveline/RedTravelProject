@@ -3,9 +3,7 @@
   <div v-else-if="form">
     <a-page-header :title="form.title?.zh || form.id" @back="$router.push('/admin/landmarks')" />
     <a-tabs v-model:activeKey="localeTab">
-      <a-tab-pane key="zh" tab="中文" />
-      <a-tab-pane key="en" tab="English" />
-      <a-tab-pane key="ug" tab="维吾尔语" />
+      <a-tab-pane v-for="loc in supportedLocales" :key="loc.code" :tab="loc.name" />
     </a-tabs>
     <a-form layout="vertical" class="form-grid">
       <a-form-item label="标题">
@@ -23,16 +21,11 @@
       <a-form-item label="简介">
         <a-textarea v-model:value="form.intro[localeTab]" :rows="4" />
       </a-form-item>
-      <a-form-item label="标签（逗号分隔）">
-        <a-input :value="tagsInput" @update:value="setTags" />
-      </a-form-item>
       <a-divider />
       <a-form-item label="地址"><a-input v-model:value="form.address" /></a-form-item>
       <a-form-item label="电话"><a-input v-model:value="form.phone" /></a-form-item>
       <a-form-item label="开放时间"><a-input v-model:value="form.openTime" /></a-form-item>
       <a-form-item label="坐标"><a-input v-model:value="form.coordinates" placeholder="经度,纬度" /></a-form-item>
-      <a-form-item label="交通"><a-input v-model:value="form.transportation" /></a-form-item>
-      <a-form-item label="价值说明"><a-textarea v-model:value="form.valueText" :rows="2" /></a-form-item>
       <a-form-item label="视频 URL"><a-input v-model:value="form.videoUrl" /></a-form-item>
       <a-form-item label="建议游览时长（分钟）"><a-input-number v-model:value="form.visitDurationMinutes" :min="0" style="width: 180px" /></a-form-item>
       <a-form-item label="排序"><a-input-number v-model:value="form.sortOrder" style="width: 180px" /></a-form-item>
@@ -67,9 +60,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
+import { supportedLocales, makeEmptyI18n } from '../../i18n'
 import {
   getAdminLandmark,
   updateAdminLandmark,
@@ -84,15 +78,6 @@ const saving = ref(false)
 const form = ref(null)
 const localeTab = ref('zh')
 
-const tagsInput = computed(() => {
-  const tags = form.value?.tags?.[localeTab.value]
-  return Array.isArray(tags) ? tags.join('，') : ''
-})
-
-function setTags(val) {
-  form.value.tags[localeTab.value] = val.split(/[,，]/).map((s) => s.trim()).filter(Boolean)
-}
-
 function assetUrl(path) {
   if (!path) return ''
   const normalized = path.replace(/\\/g, '/')
@@ -101,19 +86,14 @@ function assetUrl(path) {
   return '/travel' + (normalized.startsWith('/') ? normalized : '/' + normalized)
 }
 
-function emptyI18n() {
-  return { zh: '', en: '', ug: '' }
-}
-
 function normalize(data) {
   return {
     ...data,
-    title: { ...emptyI18n(), ...(data.title || {}) },
-    location: { ...emptyI18n(), ...(data.location || {}) },
-    type: { ...emptyI18n(), ...(data.type || {}) },
-    level: { ...emptyI18n(), ...(data.level || {}) },
-    intro: { ...emptyI18n(), ...(data.intro || {}) },
-    tags: { zh: [], en: [], ug: [], ...(data.tags || {}) },
+    title: { ...makeEmptyI18n(), ...(data.title || {}) },
+    location: { ...makeEmptyI18n(), ...(data.location || {}) },
+    type: { ...makeEmptyI18n(), ...(data.type || {}) },
+    level: { ...makeEmptyI18n(), ...(data.level || {}) },
+    intro: { ...makeEmptyI18n(), ...(data.intro || {}) },
     images: data.images || [],
     visitDurationMinutes: data.visitDurationMinutes ?? 60,
     sortOrder: data.sortOrder ?? 0,

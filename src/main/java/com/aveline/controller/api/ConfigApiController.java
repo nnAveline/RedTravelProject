@@ -1,5 +1,6 @@
 package com.aveline.controller.api;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.http.MediaType;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.aveline.entity.SystemConfig;
 import com.aveline.repository.SystemConfigRepository;
+import com.aveline.util.JsonDataHelper;
 
 @RestController
 @RequestMapping("/api/config")
@@ -23,11 +25,18 @@ public class ConfigApiController {
         this.configRepository = configRepository;
     }
 
+    /** 项目名称（多语言 zh/en/ug/ru）；旧数据为纯字符串时视为 zh。 */
     @GetMapping(value = "/project-name", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<String, String>> getProjectName() {
+    public ResponseEntity<Map<String, Object>> getProjectName() {
         String value = configRepository.findById(KEY_PROJECT_NAME)
                 .map(SystemConfig::getConfigValue)
                 .orElse("");
-        return ResponseEntity.ok(Map.of("projectName", value));
+        Map<String, Object> name = new LinkedHashMap<>();
+        if (value != null && value.trim().startsWith("{")) {
+            name = JsonDataHelper.parseMap(value);
+        } else if (value != null && !value.isBlank()) {
+            name.put("zh", value);
+        }
+        return ResponseEntity.ok(Map.of("projectName", name));
     }
 }

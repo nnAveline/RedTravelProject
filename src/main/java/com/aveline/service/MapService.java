@@ -23,11 +23,17 @@ public class MapService {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
+    /** 高德 key 是否已配置（环境变量 AMAP_API_KEY），未配置时各方法优雅降级返回 null */
+    private boolean keyConfigured() {
+        return apiKey != null && !apiKey.isBlank();
+    }
+
     /**
      * 地理编码：将地址转换为经纬度
      */
     public String getGeocode(String address) {
         if (address == null || address.isBlank()) return null;
+        if (!keyConfigured()) return null;
         try {
             String url = UriComponentsBuilder.fromHttpUrl("https://restapi.amap.com/v3/geocode/geo")
                     .queryParam("address", address)
@@ -54,6 +60,7 @@ public class MapService {
      */
     public String searchPoi(String keywords) {
         if (keywords == null || keywords.isBlank()) return null;
+        if (!keyConfigured()) return null;
         try {
             String url = UriComponentsBuilder.fromHttpUrl("https://restapi.amap.com/v3/place/text")
                     .queryParam("keywords", keywords)
@@ -84,6 +91,7 @@ public class MapService {
      */
     public Map<String, String> getRegeo(String location) {
         if (location == null || location.isBlank()) return null;
+        if (!keyConfigured()) return null;
         try {
             String url = UriComponentsBuilder.fromHttpUrl("https://restapi.amap.com/v3/geocode/regeo")
                     .queryParam("location", location)
@@ -120,6 +128,7 @@ public class MapService {
      * @return 包含距离和时长的 Map
      */
     public Map<String, Object> getDrivingRoute(String origin, String destination) {
+        if (!keyConfigured()) return null;
         try {
             String url = UriComponentsBuilder.fromHttpUrl("https://restapi.amap.com/v5/direction/driving")
                     .queryParam("origin", origin)

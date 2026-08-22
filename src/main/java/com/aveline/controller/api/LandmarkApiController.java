@@ -101,8 +101,5 @@ public class LandmarkApiController {
         if (out.get("openTime") != null && out.get("openingHours") == null) {
             out.put("openingHours", out.get("openTime"));
         }
-        if (out.get("value") == null && out.get("valueText") != null) {
-            out.put("value", out.get("valueText"));
-        }
     }
 }

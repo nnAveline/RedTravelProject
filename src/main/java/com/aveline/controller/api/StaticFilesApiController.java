@@ -10,10 +10,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * 静态资源文件列表 API（供前端动态展示 models/images/videos，参考小诺框架按模块提供接口）
@@ -42,19 +45,29 @@ public class StaticFilesApiController {
         if (!ALLOWED_DIRS.contains(dir)) {
             return ResponseEntity.badRequest().build();
         }
-        String pattern = "classpath:static/" + dir + "/*";
+        Set<String> names = new TreeSet<>();
+        // 1) 打包进 classpath 的资源（生产环境 static/{dir}）
         try {
-            Resource[] resources = resourcePatternResolver.getResources(pattern);
-            List<String> names = new ArrayList<>();
+            Resource[] resources = resourcePatternResolver.getResources("classpath:static/" + dir + "/*");
             for (Resource r : resources) {
                 if (r.isReadable() && r.getFilename() != null) {
                     names.add(r.getFilename());
                 }
             }
-            Collections.sort(names);
-            return ResponseEntity.ok(names);
         } catch (IOException e) {
-            return ResponseEntity.ok(Collections.emptyList());
+            // 忽略，继续扫开发目录
         }
+        // 2) 开发环境：frontend/public/{dir}（WebConfig 同源映射，方便模型/图片/视频直接发现）
+        Path devDir = Path.of(System.getProperty("user.dir"), "frontend", "public", dir);
+        if (Files.isDirectory(devDir)) {
+            try (var files = Files.list(devDir)) {
+                files.filter(Files::isRegularFile)
+                        .map(p -> p.getFileName().toString())
+                        .forEach(names::add);
+            } catch (IOException e) {
+                // 忽略
+            }
+        }
+        return ResponseEntity.ok(new ArrayList<>(names));
     }
 }

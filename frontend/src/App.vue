@@ -25,7 +25,7 @@
                     :class="{ active: locale === loc.code }"
                     @click="setLocale(loc.code)"
                   >{{ loc.name }}</a-button>
-                  <span v-if="loc.code !== 'ug'" class="lang-sep">|</span>
+                  <span v-if="loc.code !== 'ru'" class="lang-sep">|</span>
                 </template>
               </span>
             </nav>
@@ -70,7 +70,7 @@ import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { theme } from 'ant-design-vue'
-import { supportedLocales, setLocale as setI18nLocale, i18n } from './i18n'
+import { supportedLocales, localeCodes, setLocale as setI18nLocale, i18n } from './i18n'
 import { getProjectName } from './api/admin'
 import { getCachedAuthMe, clearAuthCache, getAuthCacheSnapshot } from './router'
 
@@ -173,18 +173,29 @@ onMounted(async () => {
   try {
     const res = await getProjectName()
     if (res.projectName) {
-      window.__projectName = res.projectName
-      const desc = '数字化技术解码新疆红色记忆'
-      const overrides = {
-        nav: { brand: res.projectName },
-        footer: {
-          title: `${res.projectName} - ${desc}`,
-          copyright: `© 2026 ${res.projectName} - ${desc}`,
-        },
-        home: { title: res.projectName },
+      // 项目名可为多语言对象 {zh,en,ug,ru}，旧数据为字符串
+      const nameMap = typeof res.projectName === 'object'
+        ? res.projectName
+        : { zh: res.projectName }
+      const zhName = nameMap.zh || Object.values(nameMap)[0] || ''
+      window.__projectName = zhName
+      const desc = {
+        zh: '数字化技术解码新疆红色记忆',
+        en: "Decoding Xinjiang's Red Memory through Digital Technology",
+        ug: 'رەقەملىك تېخنىكا ئارقىلىق شىنجاڭ قىزىل خاتىرىسىنى يېشىش',
+        ru: 'Расшифровка красной памяти Синьцзяна с помощью цифровых технологий',
       }
-      for (const localeCode of ['zh', 'en', 'ug']) {
-        i18n.global.mergeLocaleMessage(localeCode, overrides)
+      for (const localeCode of localeCodes) {
+        const name = nameMap[localeCode] || zhName
+        const tagline = desc[localeCode] || desc.zh
+        i18n.global.mergeLocaleMessage(localeCode, {
+          nav: { brand: name },
+          footer: {
+            title: `${name} - ${tagline}`,
+            copyright: `© 2026 ${name} - ${tagline}`,
+          },
+          home: { title: name },
+        })
       }
     }
   } catch {

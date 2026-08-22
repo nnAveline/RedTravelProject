@@ -211,7 +211,6 @@ public class DataImportExportService {
         lm.setLocationJson(JsonDataHelper.toJson(raw.get("location")));
         lm.setTypeJson(JsonDataHelper.toJson(raw.get("type")));
         lm.setLevelJson(JsonDataHelper.toJson(raw.get("level")));
-        lm.setTagsJson(JsonDataHelper.toJson(raw.get("tags")));
         Object intro = raw.get("简介");
         if (intro == null) intro = raw.get("intro");
         lm.setIntroJson(JsonDataHelper.toJson(intro));
@@ -250,7 +249,6 @@ public class DataImportExportService {
             item.put("location", JsonDataHelper.parseMap(lm.getLocationJson()));
             item.put("type", JsonDataHelper.parseMap(lm.getTypeJson()));
             item.put("level", JsonDataHelper.parseMap(lm.getLevelJson()));
-            item.put("tags", JsonDataHelper.parseMap(lm.getTagsJson()));
             item.put("简介", JsonDataHelper.parseMap(lm.getIntroJson()));
             out.add(item);
         }

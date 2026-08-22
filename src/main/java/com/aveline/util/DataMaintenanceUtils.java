@@ -82,9 +82,10 @@ public class DataMaintenanceUtils {
         return pinyin.toString();
     }
 
-    private static final String AMAP_KEY = "eea52c458a14115a1ed112cef08e82a5";
-    private static final String QW_KEY = "38a0a037446543d0ab9e9b5f1b4e02ca";
-    private static final String QW_HOST = "nc7fbyx55w.re.qweatherapi.com";
+    // 密钥统一从环境变量读取（与 application.yml 的 ${ENV:} 一致），未配置则本工具降级返回 null
+    private static final String AMAP_KEY = System.getenv().getOrDefault("AMAP_API_KEY", "");
+    private static final String QW_KEY = System.getenv().getOrDefault("QWEATHER_API_KEY", "");
+    private static final String QW_HOST = System.getenv().getOrDefault("QWEATHER_HOST", "nc7fbyx55w.re.qweatherapi.com");
 
     /**
      * 通过高德地图逆地理编码获取城市信息

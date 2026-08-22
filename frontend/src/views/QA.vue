@@ -4,7 +4,7 @@
       <div class="container">
         <div class="section-header ">
           <div class="mascot-header">
-            <img :src="mascotImg" alt="棉棉籽籽" class="mascot-avatar" />
+            <img :src="mascotImg" :alt="t('common.mascotName')" class="mascot-avatar" />
             <div class="header-text">
               <h2>{{ t('qa.title') }}</h2>
               <p>{{ t('qa.subtitle') }}</p>
@@ -15,7 +15,7 @@
         <a-tabs v-model:activeKey="tab" centered class="qa-tabs  reveal-delay-1">
           <a-tab-pane key="quiz" :tab="t('qa.tabQuiz')">
             <div class="mascot-intro">
-              <img :src="mascotImg" alt="棉棉籽籽" class="mascot-small" />
+              <img :src="mascotImg" :alt="t('common.mascotName')" class="mascot-small" />
               <p class="mascot-speech">{{ t('qa.mascotQuizIntro') }}</p>
             </div>
             <div v-if="quizPhase === 'start'" class="quiz-start">
@@ -79,7 +79,7 @@
           </a-tab-pane>
           <a-tab-pane key="library" :tab="t('qa.tabLibrary')">
             <div class="mascot-intro">
-              <img :src="mascotImg" alt="棉棉籽籽" class="mascot-small" />
+              <img :src="mascotImg" :alt="t('common.mascotName')" class="mascot-small" />
               <div class="mascot-bubble">
                 <p class="mascot-speech">{{ t('qa.mascotLibraryIntro') }}</p>
               </div>
@@ -97,7 +97,7 @@
               />
             </div>
             <div v-if="messages.length === 0 && !loading" class="ask-empty">
-              可以问我：毛泽民故居有什么故事？西路军进疆和新疆红色历史有什么关系？乌鲁木齐有哪些红色教育点？
+              {{ t('qa.askHint') }}
             </div>
             <a-spin :spinning="loading" :tip="t('common.loading')">
               <div class="qa-list">
@@ -108,15 +108,15 @@
                       <span class="q-text">{{ item.question }}</span>
                     </div>
                     <div class="qa-item-header">
-                      <img :src="mascotImg" alt="棉棉籽籽" class="mascot-mini" />
-                      <span class="mascot-name">棉棉籽籽</span>
+                      <img :src="mascotImg" :alt="t('common.mascotName')" class="mascot-mini" />
+                      <span class="mascot-name">{{ t('common.mascotName') }}</span>
                     </div>
                     <div class="mascot-answer">
                       <span class="a-icon">A</span>
                       <div class="a-content markdown-body" v-html="renderMarkdown(item.answer)"></div>
                     </div>
                     <div v-if="item.references && item.references.length" class="reference-list">
-                      <div class="reference-title">引用来源</div>
+                      <div class="reference-title">{{ t('qa.reference') }}</div>
                       <div v-for="ref in item.references" :key="ref.id" class="reference-item">
                         <div class="reference-source">{{ ref.source }}<span v-if="ref.title"> · {{ ref.title }}</span></div>
                         <div class="reference-snippet">{{ ref.snippet }}</div>
@@ -150,7 +150,7 @@ import { getQuizRandom, submitQuizAnswer, viewQuizAnswer, getQuizScore } from '.
 const { t, locale } = useI18n()
 
 const base = '/travel'
-const mascotImg = base + '/images/棉棉1.jpg'
+const mascotImg = base + '/images/棉棉1.png'
 
 const tab = ref('quiz')
 const messages = ref([])
@@ -286,7 +286,7 @@ async function search() {
     const data = await askMascot(question, locale.value)
     messages.value.unshift({
       question,
-      answer: data.answer || '棉棉籽籽暂时没有找到合适的回答。',
+      answer: data.answer || t('qa.noAnswer'),
       references: Array.isArray(data.references) ? data.references : [],
       source: data.source,
     })
@@ -295,7 +295,7 @@ async function search() {
     console.error(e)
     messages.value.unshift({
       question,
-      answer: '棉棉籽籽暂时没有连上知识库，请稍后再试。',
+      answer: t('qa.kbOffline'),
       references: [],
       source: 'error',
     })

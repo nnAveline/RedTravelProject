@@ -50,6 +50,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
+import { makeEmptyI18n } from '../../i18n'
 import { listAdminQuiz, createAdminQuiz, disableAdminQuiz } from '../../api/admin'
 
 const router = useRouter()
@@ -93,15 +94,15 @@ async function create() {
   const body = {
     id: newId.value.trim(),
     type: newType.value,
-    question: { zh: newQuestionZh.value.trim(), en: '', ug: '' },
-    options: { zh: ['选项A', '选项B', '选项C', '选项D'], en: [], ug: [] },
-    category: { zh: '历史', en: '', ug: '' },
-    explanation: { zh: '', en: '', ug: '' },
+    question: { ...makeEmptyI18n(), zh: newQuestionZh.value.trim() },
+    options: { ...makeEmptyI18n([]), zh: ['选项A', '选项B', '选项C', '选项D'] },
+    category: { ...makeEmptyI18n(), zh: '历史' },
+    explanation: makeEmptyI18n(),
     correctIndex: 0,
     enabled: true,
   }
   if (newType.value === 'fill') {
-    body.correctText = { zh: '', en: '', ug: '' }
+    body.correctText = makeEmptyI18n()
     delete body.correctIndex
   }
   try {
