@@ -121,3 +121,11 @@ DEEPSEEK_API_KEY=xxx QWEATHER_API_KEY=yyy AMAP_API_KEY=zzz java -jar target/xjre
 - **静态资源不存在返回 404**：`GlobalExceptionHandler` 已将 `NoResourceFoundException` 映射为 404（原来 500）。
 - `LocaleResolver` 兜底中文：内容数据以中/维/英为主，俄文缺失字段回退中文（文档表述需严谨）。
 - AR/VR 为 BETA：Three.js 模型预览 + WebXR（VRButton），360° 全景/扫码 AR 尚未上线。
+
+## Git / 版本控制（2026-08-22 更新）
+
+- **两个远端**：`github`（`https://github.com/nnAveline/RedTravelProject.git`，完整 7 条历史，字体走 LFS）、`gitee`（`https://gitee.com/wu-qiong1024/red-tourism-platform.git`，单提交快照，无 LFS）。本地 `master` 上游 = `github/master`；提交 hash 两边不同（github=`fc0277b`，gitee=`4ee5386`）。
+- **码云免费版不支持 Git LFS**：`.gitattributes` 把 `*.ttf/*.woff/*.woff2` 挂了 LFS，直接推 Gitee 报 `lfs batch error: LFS only supported repository in paid or trial enterprise`。因此 **Gitee 只收"无 LFS 单提交快照"**（167 文件，排除 `.idea/` 与 `*.bak`）。新增/改动带 LFS 的文件后不要推 Gitee（除非先重建快照）。
+- ⚠️ **`git switch --orphan <分支>` 会清空工作区**（git-for-windows 实测 2026-08-22：孤儿分支无 HEAD，git 删掉了不在空树里的所有文件）。要做"单提交快照"，用「临时 `git clone` → 删 `.git` → `git init` → 去掉 `.gitattributes` 的 LFS 行 → `add`/`commit` → push」的方式，**勿用 orphan 切换**。文件全在 git 里，`git reset --hard master` 可完整恢复。
+- 媒体/构建产物均被 `.gitignore` 排除，不入库。
+- **推 Gitee 一条命令搞定**：`bash push_gitee.sh`（可选带提交信息参数）。脚本自动完成「临时克隆 → 删 .git → 重 init → 去 .gitattributes 的 LFS 行 → 单提交 → push」，默认提交信息 `丝路红笺 RedTravelProject 快照 <日期>`，推送前需确认；只推 Gitee，本地 master 和 GitHub 不动。注意：快照只含**已提交**内容，有未提交改动时脚本会提醒先 commit。
