@@ -10,6 +10,7 @@
 #   - 只推 Gitee，不影响本地 master 与 GitHub
 #   - 原理: 临时 git clone -> 删 .git -> 重新 init -> 去掉 .gitattributes
 #     的 LFS 行 -> 单提交 -> push，全程不动主仓库
+#   - Gitee 只保存"当前快照"，每次推送会 force 覆盖其 master（旧快照无保留价值）
 # ============================================================
 set -euo pipefail
 
@@ -56,8 +57,8 @@ MSG="${1:-丝路红笺 RedTravelProject 快照 $(date +%Y-%m-%d)}"
 echo "③ 将生成单提交：$N_FILES 个文件（默认排除 .gitignore 项如 .idea/、*.bak、node_modules/）"
 echo "   提交信息：$MSG"
 
-# 4. 确认后推送（对外操作，需确认）
-read -r -p "确认推送到 Gitee? (y/N) " ans
+# 4. 确认后推送（对外操作，需确认；将 force 覆盖 Gitee 现有快照）
+read -r -p "确认推送并覆盖 Gitee 快照? (y/N) " ans
 if [[ "$ans" != "y" && "$ans" != "Y" ]]; then
   echo "已取消，未做任何更改。"
   exit 1
@@ -65,7 +66,8 @@ fi
 
 git -c user.name="$USER_NAME" -c user.email="$USER_EMAIL" commit -m "$MSG" >/dev/null
 git remote add gitee "$GITEE_URL"
-git push -u gitee master
+# Gitee 是"只存当前快照"的单提交镜像，新快照无共同祖先，必然非快进 → 必须 force push 覆盖旧快照
+git push -f -u gitee master
 SNAP_SHA="$(git rev-parse --short HEAD)"
 
 cd "$REPO_DIR"
